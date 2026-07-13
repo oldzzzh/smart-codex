@@ -298,7 +298,7 @@ Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\SmartCodex.C
 
 Expected: `PASS: all assertions succeeded.`
 
-Run: `powershell.exe -NoProfile -Command "Import-Module .\src\SmartCodex.Core.psm1 -Force; Get-Command Initialize-SmartProject"`
+Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Import-Module .\src\SmartCodex.Core.psm1 -Force; Get-Command Initialize-SmartProject"`
 
 Expected: command table includes `Initialize-SmartProject`.
 

@@ -1,0 +1,53 @@
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\TestHarness.ps1"
+
+$modulePath = Join-Path $PSScriptRoot '..\src\SmartCodex.Core.psm1'
+Import-Module $modulePath -Force
+
+$policy = Get-Content -LiteralPath "$PSScriptRoot\..\constitution\smart-codex-policy.md" -Raw
+Assert-True ($policy -match 'STOP') 'Policy must make STOP a valid successful outcome.'
+Assert-True ($policy -match 'Review Board') 'Policy must define the Review Board.'
+Assert-True ($policy -match 'VERIFIED') 'Policy must define truth labels.'
+
+$skill = Get-Content -LiteralPath "$PSScriptRoot\..\skills\smart-codex\SKILL.md" -Raw
+Assert-True ($skill -match 'Idea Gate') 'Skill must route idea assessment.'
+Assert-True ($skill -match 'smart-resume') 'Skill must route project recovery.'
+Assert-True ($skill -match 'Superpowers') 'Skill must delegate implementation workflows.'
+Assert-True ($skill -match 'Review Board') 'Skill must invoke review at configured gates.'
+
+$hudCase = Get-Content -LiteralPath "$PSScriptRoot\..\cases\codex-usage-hud.md" -Raw
+foreach ($term in @('reader', 'tray', 'refresh', 'single-instance', 'real-desktop')) {
+    Assert-True ($hudCase -match $term) "HUD regression case must include $term."
+}
+
+$root = Join-Path $env:TEMP ("smart-codex-test-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $root | Out-Null
+
+try {
+    $result = Initialize-SmartProject -ProjectRoot $root -ProjectName 'Test Project' -ProjectType 'tool'
+    Assert-True $result.Created 'Initialize-SmartProject should create a new state directory.'
+    Assert-True (Test-Path (Join-Path $root '.smart-codex\state.json')) 'state.json should exist.'
+
+    $again = Initialize-SmartProject -ProjectRoot $root -ProjectName 'Test Project' -ProjectType 'tool'
+    Assert-True (-not $again.Created) 'Second initialization must not overwrite project state.'
+
+    $check = Test-SmartProject -ProjectRoot $root
+    Assert-True $check.Ok 'Fresh project must pass Smart Codex validation.'
+
+    $statusScript = Join-Path $PSScriptRoot '..\scripts\status.ps1'
+    $statusOutput = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $root
+    Assert-True ([bool]($statusOutput -match 'Stage: ADOPTED')) 'status.ps1 should expose the current stage.'
+
+    $checkScript = Join-Path $PSScriptRoot '..\scripts\check.ps1'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $checkScript -ProjectRoot $root
+    Assert-Equal 0 $LASTEXITCODE 'check.ps1 should pass a fresh adopted project.'
+
+    Remove-Item -LiteralPath (Join-Path $root '.smart-codex\state.json') -Force
+    $broken = Test-SmartProject -ProjectRoot $root
+    Assert-True (-not $broken.Ok) 'Missing state.json must be reported as invalid.'
+}
+finally {
+    Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Complete-TestRun
