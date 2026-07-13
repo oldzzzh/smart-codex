@@ -114,4 +114,6 @@ This project is most useful when it is tested against real failures, not just po
 
 ## License / 许可证
 
-No license file has been added yet. Do not assume reuse rights until a license is chosen.
+This project is licensed under the [MIT License](LICENSE). You may use, copy, modify, distribute, sublicense, and sell the software, provided that the copyright and license notice are retained. The software is provided without warranty.
+
+本项目采用 [MIT License](LICENSE)。你可以使用、复制、修改、发布、再许可和销售本软件，但必须保留版权与许可证声明；软件按“现状”提供，不附带担保。
