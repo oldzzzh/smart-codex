@@ -9,6 +9,12 @@ Assert-True ($policy -match 'STOP') 'Policy must make STOP a valid successful ou
 Assert-True ($policy -match 'Review Board') 'Policy must define the Review Board.'
 Assert-True ($policy -match 'VERIFIED') 'Policy must define truth labels.'
 
+$skill = Get-Content -LiteralPath "$PSScriptRoot\..\skills\smart-codex\SKILL.md" -Raw
+Assert-True ($skill -match 'Idea Gate') 'Skill must route idea assessment.'
+Assert-True ($skill -match 'smart-resume') 'Skill must route project recovery.'
+Assert-True ($skill -match 'Superpowers') 'Skill must delegate implementation workflows.'
+Assert-True ($skill -match 'Review Board') 'Skill must invoke review at configured gates.'
+
 $root = Join-Path $env:TEMP ("smart-codex-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 
