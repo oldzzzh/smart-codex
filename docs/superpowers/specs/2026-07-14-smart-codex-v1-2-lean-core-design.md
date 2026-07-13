@@ -100,6 +100,38 @@ research outputs. For L0/L1 work, Smart Codex may complete the current small
 task rather than forcing a window change. For L2/L3 work, the Prepare and
 Handoff thresholds are mandatory when their signals are available.
 
+### Context preservation before the threshold
+
+The gate also controls preventable context growth. For L2/L3 work, Codex must:
+
+- cap terminal and browser output to the task-relevant excerpt, save full
+  machine-local logs by path when needed, and report counts/paths rather than
+  pasting raw output into the conversation;
+- read long documents, web pages, and repository output in targeted sections
+  rather than loading them wholesale;
+- checkpoint before an unusually expensive action such as broad repository
+  search, multi-source research, large browser extraction, image-heavy review,
+  or bulk test output;
+- define an atomic step as one independently verifiable code change, probe, or
+  decision record. It may not keep extending the step merely to avoid handoff.
+
+These are context-saving defaults, not a reason to omit evidence. Full output
+remains available locally at the recorded path when inspection is required.
+
+### Handoff storage and recovery
+
+For an adopted project, the checkpoint is written to
+`.smart-codex\handoff\current.md` and atomically replaces the prior current
+handoff. It is a durable project record, but must remain small enough to read
+in a fresh task. Sensitive operational details belong only in ignored
+`.smart-codex\private\` records and are referenced, never copied into the
+handoff.
+
+For non-project work, Codex emits the same compact handoff directly in the
+conversation. The user starts the corresponding task and says “继续”; Smart
+Codex reads the project handoff first, then verifies it against Git and live
+state before resuming.
+
 ## Replacement for Superpowers defaults
 
 | Previous default behavior | Lean Core replacement |
@@ -143,7 +175,14 @@ These skills expose tools, scripts, domain contracts, or external integration ra
 
 ### Retirement decision
 
-After two successful Lean Core pilots across different project types, review whether the three essential safeguards were actually applied and whether any failure would have been prevented by the full Superpowers chain. Only then may the user authorize plugin-level Superpowers removal. The archived copy is retained until that decision.
+After three successful Lean Core pilots—one L1 local implementation, one L2
+external-tool/data task, and one L3 UI/product task—review whether the three
+essential safeguards were actually applied and whether any failure would have
+been prevented by the full Superpowers chain. Only then may the user authorize
+plugin-level Superpowers removal. Before removal, identify whether the plugin
+is user-managed, bundled, or cache-managed; do not delete Codex-managed cache
+or bundled content as a cleanup shortcut. The archived copy is retained until
+that decision.
 
 ## Implementation outline
 
@@ -151,7 +190,7 @@ After two successful Lean Core pilots across different project types, review whe
 2. Add tests that assert L1 does not require a design document, while L2/L3 still require their respective records.
 3. Update project templates/state to carry a current risk level and compact next-work verification fields.
 4. Add a `lean-check.ps1` command that reports missing authorization, readiness, and evidence for the selected risk level.
-5. Run two pilots: an L1 local maintenance task and an L2 external-tool or UI task. Record friction, number of user interruptions, token/tool overhead proxy, and delivery evidence.
+5. Run three pilots: an L1 local maintenance task, an L2 external-tool/data task, and an L3 UI/product task. Record friction, number of user interruptions, handoff/recovery success, large-output avoidance, token/tool-overhead proxies, and delivery evidence.
 6. Review results with the user before deactivating the full Superpowers plugin.
 
 ## Acceptance criteria
@@ -165,6 +204,8 @@ v1.2 Lean Core is accepted only if:
 5. A project resume with unambiguous state proceeds without redundant identity confirmation, while conflicting state still requires clarification.
 6. The current Smart Codex test suite and new Lean Core tests pass on Windows PowerShell.
 7. A simulated near-limit L2/L3 state writes a compact handoff record before a new high-risk action; an L1 task can finish its current atomic verification without an unnecessary interruption.
+8. A resume test proves that `handoff\current.md` plus live Git/project state is enough to continue one L2/L3 work unit without relying on full chat history.
+9. Pilot records show bounded output summaries and local evidence paths for large external/tool results instead of raw transcript dumps.
 
 ## Rollback
 
