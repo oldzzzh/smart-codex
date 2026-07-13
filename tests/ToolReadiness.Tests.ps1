@@ -37,6 +37,9 @@ try {
     $wrapper = Get-Content -LiteralPath $wrapperPath -Raw -Encoding UTF8
     Assert-True ($wrapper -match '--max_comments_count_singlenotes') 'MediaCrawler wrapper must use installed plural option.'
     Assert-True (-not ($wrapper -match '--max_comments_count_single_note\b')) 'MediaCrawler wrapper must not use obsolete singular option.'
+    Assert-True (Test-MediaCrawlerCommentOption -SourceText 'parser.add_argument("--max_comments_count_singlenotes")') 'Installed MediaCrawler source must prove the plural comment option.'
+    Assert-True (-not (Test-MediaCrawlerCommentOption -SourceText 'parser.add_argument("--max_comments_count_single_note")')) 'Obsolete singular option must not satisfy compatibility.'
+    Assert-Equal 'ACTION_REQUIRED' (Get-MediaCrawlerCanaryStatus -IsCompatible $true).Status 'A compatible QR-login crawler still requires user action before its real canary.'
 
     $unknownRejected = $false
     try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }

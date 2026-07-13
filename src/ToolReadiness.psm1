@@ -41,12 +41,32 @@ function Invoke-MediaCrawlerCompatibilityProbe {
         if ($LASTEXITCODE -ne 0) {
             return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'MediaCrawler runtime could not launch.'; UserAction = 'Repair the existing MediaCrawler uv environment, then rerun readiness.'; Output = $output }
         }
-        if ($output -notmatch '--max_comments_count_singlenotes') {
+        $argumentSourcePath = Join-Path $ToolRoot 'cmd_arg\arg.py'
+        $argumentSource = if (Test-Path -LiteralPath $argumentSourcePath) { Get-Content -LiteralPath $argumentSourcePath -Raw -Encoding UTF8 } else { '' }
+        if (-not (Test-MediaCrawlerCommentOption -SourceText $argumentSource)) {
             return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'Installed MediaCrawler does not expose the expected comments argument.'; UserAction = 'Review the live MediaCrawler CLI before changing the owned wrapper.'; Output = $output }
         }
-        return [pscustomobject]@{ Status = 'REPAIRING'; Blocker = ''; UserAction = ''; Output = $output }
+        return Get-MediaCrawlerCanaryStatus -IsCompatible $true -Output $output
     }
     finally { Pop-Location }
+}
+
+function Test-MediaCrawlerCommentOption {
+    param([Parameter(Mandatory)][string]$SourceText)
+
+    $SourceText -match '--max_comments_count_singlenotes\b'
+}
+
+function Get-MediaCrawlerCanaryStatus {
+    param(
+        [Parameter(Mandatory)][bool]$IsCompatible,
+        [AllowNull()][string]$Output = ''
+    )
+
+    if (-not $IsCompatible) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'MediaCrawler compatibility is not established.'; UserAction = 'Inspect the installed CLI/source before running a canary.'; Output = $Output }
+    }
+    [pscustomobject]@{ Status = 'ACTION_REQUIRED'; Blocker = 'MediaCrawler requires QR-code login before a real public-data canary can run.'; UserAction = 'Open the MediaCrawler QR login flow and complete login in your own browser, then rerun the bounded canary.'; Output = $Output }
 }
 
 function Invoke-MediaCrawlerWrapperRepair {
@@ -230,4 +250,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Test-MediaCrawlerCommentOption, Get-MediaCrawlerCanaryStatus, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
