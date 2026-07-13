@@ -18,6 +18,14 @@ try {
     $check = Test-SmartProject -ProjectRoot $root
     Assert-True $check.Ok 'Fresh project must pass Smart Codex validation.'
 
+    $statusScript = Join-Path $PSScriptRoot '..\scripts\status.ps1'
+    $statusOutput = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $root
+    Assert-True ([bool]($statusOutput -match 'Stage: ADOPTED')) 'status.ps1 should expose the current stage.'
+
+    $checkScript = Join-Path $PSScriptRoot '..\scripts\check.ps1'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $checkScript -ProjectRoot $root
+    Assert-Equal 0 $LASTEXITCODE 'check.ps1 should pass a fresh adopted project.'
+
     Remove-Item -LiteralPath (Join-Path $root '.smart-codex\state.json') -Force
     $broken = Test-SmartProject -ProjectRoot $root
     Assert-True (-not $broken.Ok) 'Missing state.json must be reported as invalid.'
