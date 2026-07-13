@@ -1,19 +1,19 @@
-# Decision: __TITLE__
+# 决策：__TITLE__ / Decision: __TITLE__
 
-## Outcome
+## 结论 / Outcome
 
 `STOP` | `VALIDATE_FIRST` | `PROCEED`
 
-## Evidence
+## 证据 / Evidence
 
-- Source/local fact:
+- 来源/本地事实 / Source/local fact:
 
-## Assumptions and unknowns
+## 假设与未知项 / Assumptions and Unknowns
 
 - `INFERENCE`:
 - `UNKNOWN`:
 
-## Alternatives and re-review conditions
+## 替代方案与重新评估条件 / Alternatives and Re-review Conditions
 
-- Alternative:
-- Re-review when:
+- 替代方案 / Alternative:
+- 重新评估条件 / Re-review when:

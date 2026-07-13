@@ -1,5 +1,5 @@
-# Evidence: __TITLE__
+# 证据：__TITLE__ / Evidence: __TITLE__
 
-| Criterion | Validation action | Result | Truth label | Evidence location | Limitation |
+| 标准 / Criterion | 验证操作 / Validation action | 结果 / Result | 事实标签 / Truth label | 证据位置 / Evidence location | 限制 / Limitation |
 |---|---|---|---|---|---|
 | | | | `VERIFIED` | | |

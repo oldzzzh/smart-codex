@@ -1,18 +1,32 @@
-# Smart Codex v1 usage
+﻿# Smart Codex v1 使用说明 / Usage Guide
 
-1. Say “我有个想法，帮我判断是否值得做” to enter Idea Gate.
-2. After a `PROCEED` decision, approve requirements and design before implementation.
-3. Say “继续” in an adopted project window; confirm the concise state recovery.
-4. Before delivery, review the evidence record and Review Board result.
+1. 说“我有个想法，帮我判断是否值得做”以进入想法闸门（Idea Gate）。
+
+   Say “我有个想法，帮我判断是否值得做” to enter Idea Gate.
+2. 得到 `PROCEED` 结论后，先批准需求与设计，再进入实施。
+
+   After a `PROCEED` decision, approve requirements and design before implementation.
+3. 在已接入项目的窗口中说“继续”，确认简短的状态恢复摘要。
+
+   Say “继续” in an adopted project window; confirm the concise state recovery.
+4. 交付前，检查证据记录与项目评审会（Review Board）结论。
+
+   Before delivery, review the evidence record and Review Board result.
+
+仅在完成只读项目审计并获得确认后，才使用 `scripts\init-project.ps1`。在声明项目状态有效前，先运行 `scripts\check.ps1`。
 
 Use `scripts\init-project.ps1` only after a read-only project audit and confirmation. Use `scripts\check.ps1` before claiming the project state is valid.
 
-## V1 pilots
+## V1 试点 / V1 Pilots
 
-### Pilot A: idea decision
+### 试点 A：想法决策 / Pilot A: Idea Decision
+
+使用一个真实想法并请求 Idea Gate。当决策记录包含证据、替代方案、假设、重新评估条件，以及 `STOP`、`VALIDATE_FIRST` 或 `PROCEED` 之一的明确结论时，即为通过。
 
 Use a real idea and request an Idea Gate. Pass when the decision record contains evidence, alternatives, assumptions, re-review conditions, and one explicit outcome: `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
 
-### Pilot B: resumed small project change
+### 试点 B：恢复一个小型项目改动 / Pilot B: Resumed Small Project Change
+
+只在完成只读审计并确认后接入低风险真实项目。批准一个简短执行授权，中断工作后再说“继续”。当恢复流程能在重新执行前识别正确项目、状态、授权、Git 证据、阻塞项与下一工作单元时，即为通过。
 
 Adopt a low-risk real project only after a read-only audit and confirmation. Approve a compact contract, interrupt work, then say “继续”. Pass when recovery identifies the correct project, state, contract, Git evidence, blocker, and next work unit before execution resumes.
