@@ -10,13 +10,14 @@ Smart Codex 是一个面向 Windows 本地项目的 Codex 控制层。它不替�
 
 AI-assisted projects can fail even when code and unit tests exist: the idea may not be worth building, the scope can drift, a project can lose its true state after interruption, or a UI can pass tests while failing its real daily-use purpose.
 
-Smart Codex adds five small controls:
+Smart Codex adds six small controls:
 
 1. **Idea Gate / 想法闸门** — research first, then conclude `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
 2. **Execution Contract / 执行授权** — after requirements and design approval, Codex works autonomously inside explicit boundaries and pauses only on defined events.
 3. **Project State / 项目状态** — restore a project from local facts, Git state, and evidence instead of relying on chat memory.
 4. **Evidence Gate / 证据闸门** — distinguish `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, and `UNKNOWN`.
 5. **Review Board / 项目评审会** — challenge a plan from requirements, product, technical, quality, and user-proxy perspectives.
+6. **Lean Core / 精简核心** — choose proportionate L0–L3 controls and preserve a compact, safe handoff when context pressure is real.
 
 ## What it is not / 它不是什么
 
@@ -90,6 +91,7 @@ In the corresponding project task, say “继续”. Smart Codex should inspect 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\SmartCodex.Core.Tests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\GlobalInstall.Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\LeanCore.Tests.ps1
 ```
 
 Both commands should finish with `PASS: all assertions succeeded.` The installer test uses a temporary sandbox and does not modify your real Codex home.

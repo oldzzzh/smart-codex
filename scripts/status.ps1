@@ -11,7 +11,12 @@ Write-Output "Next work unit: $($state.next_work_unit)"
 Write-Output "Blockers: $($state.blockers -join '; ')"
 Write-Output "Risk level: $($state.risk_level)"
 $handoff = Read-LeanHandoff -ProjectRoot $ProjectRoot
-Write-Output (if ([string]::IsNullOrWhiteSpace($handoff)) { 'Handoff: none' } else { 'Handoff: available' })
+if ([string]::IsNullOrWhiteSpace($handoff)) {
+    Write-Output 'Handoff: none'
+}
+else {
+    Write-Output 'Handoff: available'
+}
 
 $readiness = Get-ToolReadinessState -ProjectRoot $ProjectRoot
 $active = @($readiness.entries | Where-Object { $_.status -in @('ACTION_REQUIRED', 'BLOCKED', 'REPAIRING') })

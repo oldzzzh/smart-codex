@@ -17,6 +17,12 @@
 
 Use `scripts\init-project.ps1` only after a read-only project audit and confirmation. Use `scripts\check.ps1` before claiming the project state is valid.
 
+## Lean Core v1.2 / 精简核心 v1.2
+
+Smart Codex now uses the smallest applicable control set: L0 for read-only work, L1 for concrete local reversible work, L2 for UI or external-tool/data work, and L3 for releases or account/consequential actions. Use `scripts\lean-check.ps1` to validate the current level without forcing heavyweight workflow for L0/L1.
+
+当界面明确显示上下文使用率时，L2/L3 在约 65–70% 先准备交接、80% 建议交接；发生压缩时必须交接。交接保存在 `.smart-codex\handoff\current.md`，只保留可恢复的摘要和一个下一步，不保存秘密或原始大日志。
+
 ## V1 试点 / V1 Pilots
 
 ### 试点 A：想法决策 / Pilot A: Idea Decision

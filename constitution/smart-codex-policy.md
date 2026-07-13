@@ -12,6 +12,18 @@ Do not implement an idea merely because it can be implemented. Run an Idea Gate 
 
 After requirements and design approval, execute within the active Execution Contract. Pause only for objective change, material scope expansion, user-value choice, or missing core evidence.
 
+## 精简核心路由 / Lean Core Routing
+
+按最小适用风险等级控制工作：`L0` 只读检查；`L1` 明确、本地且可逆的改动；`L2` 外部工具、数据或 UI/产品改动；`L3` 发布、账号操作、交易、付款或其他高后果动作。L0/L1 不强制设计文档或 worktree；L2 需要简短方向、工具就绪和证据；L3 还需要有效授权、明确边界和评审会。
+
+Route work by the smallest applicable risk level: `L0` read-only inspection; `L1` concrete local reversible change; `L2` external tool/data or UI/product work; `L3` release, account action, trading, payment, or other consequential action. L0/L1 do not require a design document or worktree. L2 requires compact direction, tool readiness, and evidence. L3 also requires active approval, explicit boundary, and Review Board review.
+
+## 上下文健康闸门 / Context Health Gate
+
+只有在界面明确展示使用率时才使用百分比；L2/L3 在约 65–70% 准备交接，80% 建议交接。发生压缩的 L2/L3 必须交接。交接只写入 `.smart-codex\handoff\current.md`，包含项目/Git/风险、已验证状态或阻塞、证据路径、授权边界和一个下一工作单元，不能包含原始日志或秘密。
+
+Only use a percentage when the surface explicitly exposes it. Prepare an L2/L3 handoff around 65–70% and recommend one at 80%; compression during L2/L3 requires a handoff. The sole durable handoff is `.smart-codex\handoff\current.md`, containing project/Git/risk, verified state or blocker, evidence path, authorization boundary, and one next work unit—never raw logs or secrets.
+
 ## 事实标签 / Truth Labels
 
 所有结论只能使用 `VERIFIED`、`IMPLEMENTED_UNVERIFIED`、`INFERENCE`、`UNKNOWN`、`BLOCKED` 和 `STOPPED` 这些标签。
