@@ -1,8 +1,10 @@
 {
   "schema_version": 1,
   "stage": "ADOPTED",
+  "risk_level": null,
   "active_contract": null,
   "last_verified_at_utc": null,
+  "last_verification_summary": null,
   "verified_baseline": [],
   "blockers": [],
   "next_work_unit": null,

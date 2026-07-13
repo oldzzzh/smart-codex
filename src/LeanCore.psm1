@@ -52,4 +52,61 @@ function Get-ContextHealth {
     }
 }
 
-Export-ModuleMember -Function Get-LeanRiskLevel, Get-ContextHealth
+function Protect-LeanHandoffText {
+    param([AllowNull()][string]$Text)
+
+    if ($null -eq $Text) { return '' }
+
+    $protected = $Text
+    $protected = [regex]::Replace($protected, '(?i)\b(cookie|token|password|api[_-]?key)\s*=\s*[^\s;]+', '$1=[REDACTED]')
+    $protected = [regex]::Replace($protected, '(?im)^\s*authorization\s*:\s*.+$', 'Authorization: [REDACTED]')
+    return $protected
+}
+
+function Write-LeanHandoff {
+    param(
+        [Parameter(Mandatory)][string]$ProjectRoot,
+        [ValidateSet('L0', 'L1', 'L2', 'L3')][string]$RiskLevel,
+        [AllowNull()][string]$GitStatus,
+        [AllowNull()][string]$VerifiedState,
+        [AllowNull()][string]$EvidencePath,
+        [AllowNull()][string]$AuthorizationBoundary,
+        [AllowNull()][string]$Blocker,
+        [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$NextWorkUnit
+    )
+
+    $handoffDirectory = Join-Path $ProjectRoot '.smart-codex\handoff'
+    New-Item -ItemType Directory -Path $handoffDirectory -Force | Out-Null
+    $handoffPath = Join-Path $handoffDirectory 'current.md'
+    $temporaryPath = "$handoffPath.tmp"
+    $lines = @(
+        '# Smart Codex Handoff',
+        '',
+        "- Project: $(Protect-LeanHandoffText $ProjectRoot)",
+        "- Git status: $(Protect-LeanHandoffText $GitStatus)",
+        "- Risk level: $RiskLevel",
+        "- Verified state: $(Protect-LeanHandoffText $VerifiedState)",
+        "- Evidence: $(Protect-LeanHandoffText $EvidencePath)",
+        "- Authorization boundary: $(Protect-LeanHandoffText $AuthorizationBoundary)",
+        "- Blocker: $(Protect-LeanHandoffText $Blocker)",
+        '',
+        '## Next work unit',
+        '',
+        (Protect-LeanHandoffText $NextWorkUnit)
+    )
+
+    $content = $lines -join [Environment]::NewLine
+    Set-Content -LiteralPath $temporaryPath -Value $content -Encoding UTF8
+    Move-Item -LiteralPath $temporaryPath -Destination $handoffPath -Force
+    return Get-Content -LiteralPath $handoffPath -Raw -Encoding UTF8
+}
+
+function Read-LeanHandoff {
+    param([Parameter(Mandatory)][string]$ProjectRoot)
+
+    $handoffPath = Join-Path $ProjectRoot '.smart-codex\handoff\current.md'
+    if (-not (Test-Path -LiteralPath $handoffPath)) { return $null }
+    return Get-Content -LiteralPath $handoffPath -Raw -Encoding UTF8
+}
+
+Export-ModuleMember -Function Get-LeanRiskLevel, Get-ContextHealth, Write-LeanHandoff, Read-LeanHandoff

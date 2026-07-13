@@ -34,6 +34,7 @@ try {
     Assert-True $result.Created 'Initialize-SmartProject should create a new state directory.'
     Assert-True (Test-Path (Join-Path $root '.smart-codex\state.json')) 'state.json should exist.'
     Assert-True (Test-Path (Join-Path $root '.smart-codex\tool-readiness.json')) 'New projects must include readiness state.'
+    Assert-True (Test-Path (Join-Path $root '.smart-codex\handoff\current.md')) 'New projects must include a compact handoff file.'
 
     $again = Initialize-SmartProject -ProjectRoot $root -ProjectName 'Test Project' -ProjectType 'tool'
     Assert-True (-not $again.Created) 'Second initialization must not overwrite project state.'

@@ -41,6 +41,7 @@ function Initialize-SmartProject {
         (Join-Path $stateRoot 'contracts'),
         (Join-Path $stateRoot 'decisions'),
         (Join-Path $stateRoot 'evidence'),
+        (Join-Path $stateRoot 'handoff'),
         (Join-Path $stateRoot 'private')
     ) | ForEach-Object {
         New-Item -ItemType Directory -Path $_ -Force | Out-Null
@@ -59,6 +60,7 @@ function Initialize-SmartProject {
     Set-Content -LiteralPath (Join-Path $stateRoot 'manifest.json') -Value $manifest -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $stateRoot 'state.json') -Value $state -Encoding UTF8
     Copy-Item -LiteralPath (Join-Path $templateRoot 'tool-readiness.json') -Destination (Join-Path $stateRoot 'tool-readiness.json')
+    Copy-Item -LiteralPath (Join-Path $templateRoot 'handoff\current.md') -Destination (Join-Path $stateRoot 'handoff\current.md')
 
     return [pscustomobject]@{
         Created = $true
