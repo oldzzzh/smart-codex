@@ -58,6 +58,7 @@ function Initialize-SmartProject {
 
     Set-Content -LiteralPath (Join-Path $stateRoot 'manifest.json') -Value $manifest -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $stateRoot 'state.json') -Value $state -Encoding UTF8
+    Copy-Item -LiteralPath (Join-Path $templateRoot 'tool-readiness.json') -Destination (Join-Path $stateRoot 'tool-readiness.json')
 
     return [pscustomobject]@{
         Created = $true
