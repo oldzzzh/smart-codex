@@ -4,6 +4,11 @@ $ErrorActionPreference = 'Stop'
 $modulePath = Join-Path $PSScriptRoot '..\src\SmartCodex.Core.psm1'
 Import-Module $modulePath -Force
 
+$policy = Get-Content -LiteralPath "$PSScriptRoot\..\constitution\smart-codex-policy.md" -Raw
+Assert-True ($policy -match 'STOP') 'Policy must make STOP a valid successful outcome.'
+Assert-True ($policy -match 'Review Board') 'Policy must define the Review Board.'
+Assert-True ($policy -match 'VERIFIED') 'Policy must define truth labels.'
+
 $root = Join-Path $env:TEMP ("smart-codex-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 
