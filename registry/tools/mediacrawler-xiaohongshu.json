@@ -1,0 +1,8 @@
+{
+  "tool_id": "mediacrawler-xiaohongshu",
+  "capability": "bounded public Xiaohongshu search and comment evidence",
+  "handler": "MediaCrawler",
+  "freshness_hours": 24,
+  "user_action_categories": ["LOGIN", "QR", "CAPTCHA", "TERMS"],
+  "safe_repair": "OWNED_WRAPPER_ARGUMENT_COMPATIBILITY"
+}

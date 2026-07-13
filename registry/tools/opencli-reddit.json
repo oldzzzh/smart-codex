@@ -1,0 +1,8 @@
+{
+  "tool_id": "opencli-reddit",
+  "capability": "bounded public Reddit search evidence",
+  "handler": "OpenCliReddit",
+  "freshness_hours": 4,
+  "user_action_categories": ["BROWSER_BRIDGE", "LOGIN", "TERMS"],
+  "safe_repair": "WINDOWS_CMD_LAUNCHER"
+}
