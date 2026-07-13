@@ -31,6 +31,13 @@ try {
     Assert-Equal 1 $repair.Attempts 'Safe repair must run at most once.'
     Assert-True (-not $repair.Succeeded) 'Failed repair must not be marked ready.'
 
+    $wrapperPath = Join-Path $root 'run_media_crawler.ps1'
+    Set-Content -LiteralPath $wrapperPath -Value "'--max_comments_count_single_note', `$CommentsPerContent," -Encoding UTF8
+    Assert-True (Invoke-MediaCrawlerWrapperRepair -WrapperPath $wrapperPath) 'Owned wrapper argument repair must report success.'
+    $wrapper = Get-Content -LiteralPath $wrapperPath -Raw -Encoding UTF8
+    Assert-True ($wrapper -match '--max_comments_count_singlenotes') 'MediaCrawler wrapper must use installed plural option.'
+    Assert-True (-not ($wrapper -match '--max_comments_count_single_note\b')) 'MediaCrawler wrapper must not use obsolete singular option.'
+
     $unknownRejected = $false
     try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }
     Assert-True $unknownRejected 'Unknown tools must be rejected by the reviewed registry.'

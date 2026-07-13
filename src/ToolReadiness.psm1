@@ -49,6 +49,22 @@ function Invoke-MediaCrawlerCompatibilityProbe {
     finally { Pop-Location }
 }
 
+function Invoke-MediaCrawlerWrapperRepair {
+    param([Parameter(Mandatory)][string]$WrapperPath)
+
+    if (-not (Test-Path -LiteralPath $WrapperPath)) {
+        throw "Owned MediaCrawler wrapper was not found: $WrapperPath"
+    }
+
+    $before = Get-Content -LiteralPath $WrapperPath -Raw -Encoding UTF8
+    if ($before -notmatch '--max_comments_count_single_note\b') {
+        return $false
+    }
+    $after = $before -replace '--max_comments_count_single_note\b', '--max_comments_count_singlenotes'
+    Set-Content -LiteralPath $WrapperPath -Value $after -Encoding UTF8
+    return ((Get-Content -LiteralPath $WrapperPath -Raw -Encoding UTF8) -match '--max_comments_count_singlenotes')
+}
+
 function Invoke-OpenCliRedditAccessProbe {
     param([Parameter(Mandatory)][string]$CanaryQuery)
 
@@ -214,4 +230,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
