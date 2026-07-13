@@ -31,6 +31,10 @@ try {
     Assert-Equal 0 $LASTEXITCODE 'L1 must not require a design document.'
 
     Remove-Item -LiteralPath (Join-Path $root '.smart-codex\handoff\current.md') -Force
+    $statePath = Join-Path $root '.smart-codex\state.json'
+    $state = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $state.active_contract = 'contracts/execution-contract.md'
+    $state | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $statePath -Encoding UTF8
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L3 -ContextHealth HANDOFF_REQUIRED
     Assert-Equal 1 $LASTEXITCODE 'L3 must fail without required handoff.'
 }
