@@ -41,6 +41,16 @@ try {
     Assert-True (-not (Test-MediaCrawlerCommentOption -SourceText 'parser.add_argument("--max_comments_count_single_note")')) 'Obsolete singular option must not satisfy compatibility.'
     Assert-Equal 'ACTION_REQUIRED' (Get-MediaCrawlerCanaryStatus -IsCompatible $true).Status 'A compatible QR-login crawler still requires user action before its real canary.'
 
+    $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+    $listener.Start()
+    try {
+        $port = ([System.Net.IPEndPoint]$listener.LocalEndpoint).Port
+        Assert-True (Test-MediaCrawlerCdpPort -Port $port) 'Open local CDP port must be reported ready.'
+    }
+    finally {
+        $listener.Stop()
+    }
+
     $unknownRejected = $false
     try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }
     Assert-True $unknownRejected 'Unknown tools must be rejected by the reviewed registry.'
