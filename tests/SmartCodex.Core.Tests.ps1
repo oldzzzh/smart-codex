@@ -48,6 +48,7 @@ try {
     $statusScript = Join-Path $PSScriptRoot '..\scripts\status.ps1'
     $statusOutput = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $root
     Assert-True ([bool]($statusOutput -match 'Stage: ADOPTED')) 'status.ps1 should expose the current stage.'
+    Assert-True ([bool]($statusOutput -match 'Handoff: none')) 'status.ps1 must distinguish a template from a checkpoint.'
 
     $checkScript = Join-Path $PSScriptRoot '..\scripts\check.ps1'
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $checkScript -ProjectRoot $root

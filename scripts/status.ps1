@@ -10,8 +10,7 @@ Write-Output "Last verified: $($state.last_verified_at_utc)"
 Write-Output "Next work unit: $($state.next_work_unit)"
 Write-Output "Blockers: $($state.blockers -join '; ')"
 Write-Output "Risk level: $($state.risk_level)"
-$handoff = Read-LeanHandoff -ProjectRoot $ProjectRoot
-if ([string]::IsNullOrWhiteSpace($handoff)) {
+if (-not (Test-LeanHandoff -ProjectRoot $ProjectRoot)) {
     Write-Output 'Handoff: none'
 }
 else {

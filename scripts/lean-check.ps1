@@ -24,8 +24,7 @@ if ($RiskLevel -in @('L2', 'L3') -and ($null -eq $state -or [string]::IsNullOrWh
 }
 
 if ($RiskLevel -eq 'L3' -and $ContextHealth -eq 'HANDOFF_REQUIRED') {
-    $handoff = Read-LeanHandoff -ProjectRoot $ProjectRoot
-    if ([string]::IsNullOrWhiteSpace($handoff)) {
+    if (-not (Test-LeanHandoff -ProjectRoot $ProjectRoot)) {
         $errors.Add('L3 with required handoff needs .smart-codex\\handoff\\current.md.')
     }
 }

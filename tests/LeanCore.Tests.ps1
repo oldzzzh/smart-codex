@@ -18,11 +18,13 @@ New-Item -ItemType Directory -Path $root | Out-Null
 
 try {
     Initialize-SmartProject -ProjectRoot $root -ProjectName 'Lean Test' -ProjectType 'tool' | Out-Null
+    Assert-True (-not (Test-LeanHandoff -ProjectRoot $root)) 'A template-only handoff must not be treated as a checkpoint.'
     $handoff = Write-LeanHandoff -ProjectRoot $root -RiskLevel 'L2' -GitStatus 'M src/example.ps1' -VerifiedState 'Probe passed. cookie=secret' -EvidencePath 'evidence/probe.md' -AuthorizationBoundary 'Local files only.' -NextWorkUnit 'Run one bounded canary.'
     Assert-True (Test-Path (Join-Path $root '.smart-codex\handoff\current.md')) 'Handoff must exist.'
     Assert-True ($handoff -match 'Run one bounded canary.') 'Handoff must contain one next work unit.'
     Assert-True (-not ($handoff -match 'cookie=secret')) 'Handoff must redact secret text.'
     Assert-Equal $handoff (Read-LeanHandoff -ProjectRoot $root) 'Handoff reader must return the durable current handoff.'
+    Assert-True (Test-LeanHandoff -ProjectRoot $root) 'Written handoff must be recognized as a checkpoint.'
 
     $leanCheck = Join-Path $PSScriptRoot '..\scripts\lean-check.ps1'
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L1 -ContextHealth NORMAL

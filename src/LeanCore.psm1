@@ -109,4 +109,13 @@ function Read-LeanHandoff {
     return Get-Content -LiteralPath $handoffPath -Raw -Encoding UTF8
 }
 
-Export-ModuleMember -Function Get-LeanRiskLevel, Get-ContextHealth, Write-LeanHandoff, Read-LeanHandoff
+function Test-LeanHandoff {
+    param([Parameter(Mandatory)][string]$ProjectRoot)
+
+    $handoff = Read-LeanHandoff -ProjectRoot $ProjectRoot
+    if ([string]::IsNullOrWhiteSpace($handoff)) { return $false }
+    if ($handoff -match '_No handoff checkpoint has been recorded yet\._') { return $false }
+    return $handoff -match '(?m)^## Next work unit\s*$'
+}
+
+Export-ModuleMember -Function Get-LeanRiskLevel, Get-ContextHealth, Write-LeanHandoff, Read-LeanHandoff, Test-LeanHandoff
