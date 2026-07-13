@@ -24,7 +24,7 @@
 ## Locked file structure
 
 ```text
-C:\Users\18579\Documents\smart codex\
+<Smart Codex root>\
   constitution\smart-codex-policy.md
   skills\smart-codex\SKILL.md
   templates\project\manifest.json

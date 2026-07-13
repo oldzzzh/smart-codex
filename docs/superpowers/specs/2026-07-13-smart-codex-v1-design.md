@@ -7,7 +7,7 @@ Smart Codex v1 is a local, Windows-first control layer for the user's Codex work
 The system is intentionally small:
 
 - one global `smart-codex` routing skill;
-- a central source repository at `C:\Users\18579\Documents\smart codex`;
+- a central source repository at `<Smart Codex root>`;
 - small, project-local state under `.smart-codex\`;
 - PowerShell-based bootstrap and health-check scripts with no new runtime dependencies.
 
