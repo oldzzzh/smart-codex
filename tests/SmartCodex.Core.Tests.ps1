@@ -11,6 +11,16 @@ try {
     $result = Initialize-SmartProject -ProjectRoot $root -ProjectName 'Test Project' -ProjectType 'tool'
     Assert-True $result.Created 'Initialize-SmartProject should create a new state directory.'
     Assert-True (Test-Path (Join-Path $root '.smart-codex\state.json')) 'state.json should exist.'
+
+    $again = Initialize-SmartProject -ProjectRoot $root -ProjectName 'Test Project' -ProjectType 'tool'
+    Assert-True (-not $again.Created) 'Second initialization must not overwrite project state.'
+
+    $check = Test-SmartProject -ProjectRoot $root
+    Assert-True $check.Ok 'Fresh project must pass Smart Codex validation.'
+
+    Remove-Item -LiteralPath (Join-Path $root '.smart-codex\state.json') -Force
+    $broken = Test-SmartProject -ProjectRoot $root
+    Assert-True (-not $broken.Ok) 'Missing state.json must be reported as invalid.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
