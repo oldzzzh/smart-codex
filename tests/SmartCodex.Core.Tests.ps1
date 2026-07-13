@@ -15,6 +15,11 @@ Assert-True ($skill -match 'smart-resume') 'Skill must route project recovery.'
 Assert-True ($skill -match 'Superpowers') 'Skill must delegate implementation workflows.'
 Assert-True ($skill -match 'Review Board') 'Skill must invoke review at configured gates.'
 
+$hudCase = Get-Content -LiteralPath "$PSScriptRoot\..\cases\codex-usage-hud.md" -Raw
+foreach ($term in @('reader', 'tray', 'refresh', 'single-instance', 'real-desktop')) {
+    Assert-True ($hudCase -match $term) "HUD regression case must include $term."
+}
+
 $root = Join-Path $env:TEMP ("smart-codex-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 
