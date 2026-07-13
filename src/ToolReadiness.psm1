@@ -46,6 +46,9 @@ function Invoke-MediaCrawlerCompatibilityProbe {
         if (-not (Test-MediaCrawlerCommentOption -SourceText $argumentSource)) {
             return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'Installed MediaCrawler does not expose the expected comments argument.'; UserAction = 'Review the live MediaCrawler CLI before changing the owned wrapper.'; Output = $output }
         }
+        if (-not (Test-MediaCrawlerCdpPort -Port 9222)) {
+            return [pscustomobject]@{ Status = 'ACTION_REQUIRED'; Blocker = 'MediaCrawler cannot connect to Chrome CDP port 9222.'; UserAction = 'Open chrome://inspect/#remote-debugging, enable remote debugging for this browser instance, confirm 127.0.0.1:9222 is running, then rerun readiness.'; Output = $output }
+        }
         return Get-MediaCrawlerCanaryStatus -IsCompatible $true -Output $output
     }
     finally { Pop-Location }
@@ -67,6 +70,20 @@ function Get-MediaCrawlerCanaryStatus {
         return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'MediaCrawler compatibility is not established.'; UserAction = 'Inspect the installed CLI/source before running a canary.'; Output = $Output }
     }
     [pscustomobject]@{ Status = 'ACTION_REQUIRED'; Blocker = 'MediaCrawler requires QR-code login before a real public-data canary can run.'; UserAction = 'Open the MediaCrawler QR login flow and complete login in your own browser, then rerun the bounded canary.'; Output = $Output }
+}
+
+function Test-MediaCrawlerCdpPort {
+    param([ValidateRange(1, 65535)][int]$Port = 9222)
+
+    $client = [System.Net.Sockets.TcpClient]::new()
+    try {
+        $async = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+        if (-not $async.AsyncWaitHandle.WaitOne(1000)) { return $false }
+        $client.EndConnect($async)
+        $true
+    }
+    catch { $false }
+    finally { $client.Dispose() }
 }
 
 function Invoke-MediaCrawlerWrapperRepair {
@@ -152,6 +169,26 @@ function Invoke-ToolReadinessProbe {
         evidence_path = ''; blocker = $probe.Blocker; user_action = $probe.UserAction; repair_attempted = $false
     }
     $entry.evidence_path = Write-ToolReadinessEvidence -ProjectRoot $ProjectRoot -Entry $entry -CanaryOutput $probe.Output
+    Set-ToolReadinessEntry -ProjectRoot $ProjectRoot -Entry $entry | Out-Null
+    $entry
+}
+
+function Register-VerifiedToolReadiness {
+    param(
+        [Parameter(Mandatory)][string]$ProjectRoot,
+        [Parameter(Mandatory)][string]$ToolId,
+        [Parameter(Mandatory)][string]$TaskNeed,
+        [Parameter(Mandatory)][string]$EvidenceSummary
+    )
+
+    $adapter = Get-ToolAdapter -ToolId $ToolId
+    $now = [DateTime]::UtcNow
+    $entry = [pscustomobject]@{
+        tool_id = $ToolId; task_need = $TaskNeed; status = 'READY'; checked_at_utc = $now.ToString('o')
+        expires_at_utc = $now.AddHours([int]$adapter.freshness_hours).ToString('o')
+        evidence_path = ''; blocker = ''; user_action = ''; repair_attempted = $false
+    }
+    $entry.evidence_path = Write-ToolReadinessEvidence -ProjectRoot $ProjectRoot -Entry $entry -CanaryOutput $EvidenceSummary
     Set-ToolReadinessEntry -ProjectRoot $ProjectRoot -Entry $entry | Out-Null
     $entry
 }
@@ -250,4 +287,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Test-MediaCrawlerCommentOption, Get-MediaCrawlerCanaryStatus, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Test-MediaCrawlerCommentOption, Get-MediaCrawlerCanaryStatus, Test-MediaCrawlerCdpPort, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe, Register-VerifiedToolReadiness
