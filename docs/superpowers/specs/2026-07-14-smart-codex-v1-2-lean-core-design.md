@@ -69,6 +69,37 @@ Every changed behavior receives proportionate evidence. L1 requires the nearest 
 
 For adopted projects, Smart Codex updates compact state/evidence records. On “继续”, it reconstructs the project from local state, Git, and recent evidence, then confirms identity only when more than one plausible project or conflicting state exists. It must not force a confirmation for an unambiguous active project.
 
+## Context Health Gate
+
+Smart Codex does not claim to know an exact context percentage when the active
+Codex surface does not expose one. It uses a visible usage estimate when
+available and otherwise treats repeated large tool output, a long multi-step
+history, or an observed compression/reset as context-health signals.
+
+| State | Trigger | Required behavior |
+|---|---|---|
+| Normal | Context is healthy. | Continue normally. |
+| Prepare | Visible usage is approximately 65–70%, or the task has accumulated substantial tool output. | Quietly prepare a compact project checkpoint; do not interrupt L0/L1 work. |
+| Handoff recommended | Visible usage is approximately 80%, or context quality is at risk. | Finish the current atomic step, write/update the handoff record, and tell the user to open the corresponding project task and say “继续”. |
+| Handoff required | Compression/reset occurred, or a high-risk L2/L3 action would begin without reliable context. | Do not begin the new high-risk action. Produce a copy-pasteable handoff and wait for the user to continue in the new project task. |
+
+Smart Codex must not automatically create or switch the user's Codex task. It
+may prepare the record autonomously, but task navigation remains visible and
+user-controlled.
+
+The handoff is deliberately small and must contain only:
+
+1. project path, Git branch/status, and current risk level;
+2. verified completed work and current blocker/truth label;
+3. latest verification command/result or evidence path;
+4. active authorization boundary and any required user action;
+5. exactly one intended next work unit.
+
+It must not duplicate full chat history, raw logs, cookies, tokens, or large
+research outputs. For L0/L1 work, Smart Codex may complete the current small
+task rather than forcing a window change. For L2/L3 work, the Prepare and
+Handoff thresholds are mandatory when their signals are available.
+
 ## Replacement for Superpowers defaults
 
 | Previous default behavior | Lean Core replacement |
@@ -133,6 +164,7 @@ v1.2 Lean Core is accepted only if:
 4. A deliberately introduced failing test is detected by the L1 flow before a completion claim.
 5. A project resume with unambiguous state proceeds without redundant identity confirmation, while conflicting state still requires clarification.
 6. The current Smart Codex test suite and new Lean Core tests pass on Windows PowerShell.
+7. A simulated near-limit L2/L3 state writes a compact handoff record before a new high-risk action; an L1 task can finish its current atomic verification without an unnecessary interruption.
 
 ## Rollback
 
