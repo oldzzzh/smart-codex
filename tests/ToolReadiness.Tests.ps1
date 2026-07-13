@@ -3,11 +3,14 @@ $ErrorActionPreference = 'Stop'
 
 $modulePath = Join-Path $PSScriptRoot '..\src\ToolReadiness.psm1'
 Import-Module $modulePath -Force
+$coreModulePath = Join-Path $PSScriptRoot '..\src\SmartCodex.Core.psm1'
+Import-Module $coreModulePath -Force
 
 $root = Join-Path $env:TEMP ("smart-codex-readiness-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 
 try {
+    Initialize-SmartProject -ProjectRoot $root -ProjectName 'Readiness Test' -ProjectType 'tool' | Out-Null
     $redacted = Protect-ReadinessText -Text 'authorization=secret --user-data-dir C:\\profile'
     Assert-True ($redacted -match 'authorization=\[REDACTED\]') 'Readiness text must redact authorization values.'
     Assert-True ($redacted -match '--user-data-dir \[REDACTED\]') 'Readiness text must redact browser profile paths.'
@@ -31,6 +34,10 @@ try {
     $unknownRejected = $false
     try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }
     Assert-True $unknownRejected 'Unknown tools must be rejected by the reviewed registry.'
+
+    $statusScript = Join-Path $PSScriptRoot '..\scripts\status.ps1'
+    $statusOutput = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $root
+    Assert-True ([bool]($statusOutput -match 'Tool readiness:')) 'Status must show readiness summary.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue

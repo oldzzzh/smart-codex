@@ -14,6 +14,12 @@ Assert-True ($skill -match 'Idea Gate') 'Skill must route idea assessment.'
 Assert-True ($skill -match 'smart-resume') 'Skill must route project recovery.'
 Assert-True ($skill -match 'Superpowers') 'Skill must delegate implementation workflows.'
 Assert-True ($skill -match 'Review Board') 'Skill must invoke review at configured gates.'
+Assert-True ($skill -match 'Tool Readiness Gate') 'Skill must name the Tool Readiness Gate.'
+Assert-True ($skill -match 'canary') 'Skill must require a real task canary.'
+Assert-True ($skill -match 'ACTION_REQUIRED') 'Skill must distinguish user-controlled blockers.'
+
+$usage = Get-Content -LiteralPath "$PSScriptRoot\..\docs\TOOL_READINESS.md" -Raw
+Assert-True ($usage -match 'safe scoped self-repair') 'Usage guide must explain the repair boundary.'
 
 $hudCase = Get-Content -LiteralPath "$PSScriptRoot\..\cases\codex-usage-hud.md" -Raw
 foreach ($term in @('reader', 'tray', 'refresh', 'single-instance', 'real-desktop')) {

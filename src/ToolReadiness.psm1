@@ -68,6 +68,58 @@ function Invoke-OpenCliRedditAccessProbe {
     return [pscustomobject]@{ Status = 'READY'; Blocker = ''; UserAction = ''; Output = $output }
 }
 
+function Write-ToolReadinessEvidence {
+    param(
+        [Parameter(Mandatory)][string]$ProjectRoot,
+        [Parameter(Mandatory)]$Entry,
+        [AllowNull()][string]$CanaryOutput
+    )
+
+    $evidenceRoot = Join-Path $ProjectRoot '.smart-codex\evidence'
+    New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
+    $path = Join-Path $evidenceRoot ("tool-readiness-" + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '.md')
+    @(
+        '# Tool readiness record',
+        '',
+        "- Tool: $(Protect-ReadinessText $Entry.tool_id)",
+        "- Task need: $(Protect-ReadinessText $Entry.task_need)",
+        "- Status: $($Entry.status)",
+        "- Checked at (UTC): $($Entry.checked_at_utc)",
+        "- Expires at (UTC): $($Entry.expires_at_utc)",
+        "- Blocker: $(Protect-ReadinessText $Entry.blocker)",
+        "- User action: $(Protect-ReadinessText $Entry.user_action)",
+        "- Repair attempted: $($Entry.repair_attempted)",
+        "- Canary output summary: $(Protect-ReadinessText (($CanaryOutput | Out-String).Trim() | Select-Object -First 1))"
+    ) | Set-Content -LiteralPath $path -Encoding UTF8
+    $path
+}
+
+function Invoke-ToolReadinessProbe {
+    param(
+        [Parameter(Mandatory)][string]$ProjectRoot,
+        [Parameter(Mandatory)][string]$ToolId,
+        [Parameter(Mandatory)][string]$TaskNeed,
+        [AllowNull()][string]$CanaryQuery,
+        [switch]$AllowLocalToolMaintenance
+    )
+
+    $adapter = Get-ToolAdapter -ToolId $ToolId
+    $probe = switch ($adapter.handler) {
+        'MediaCrawler' { Invoke-MediaCrawlerCompatibilityProbe -ToolRoot $env:SMART_CODEX_MEDIACRAWLER_ROOT }
+        'OpenCliReddit' { Invoke-OpenCliRedditAccessProbe -CanaryQuery $CanaryQuery }
+        default { throw "Unreviewed adapter handler: $($adapter.handler)" }
+    }
+    $now = [DateTime]::UtcNow
+    $entry = [pscustomobject]@{
+        tool_id = $ToolId; task_need = $TaskNeed; status = $probe.Status; checked_at_utc = $now.ToString('o')
+        expires_at_utc = if ($probe.Status -eq 'READY') { $now.AddHours([int]$adapter.freshness_hours).ToString('o') } else { '' }
+        evidence_path = ''; blocker = $probe.Blocker; user_action = $probe.UserAction; repair_attempted = $false
+    }
+    $entry.evidence_path = Write-ToolReadinessEvidence -ProjectRoot $ProjectRoot -Entry $entry -CanaryOutput $probe.Output
+    Set-ToolReadinessEntry -ProjectRoot $ProjectRoot -Entry $entry | Out-Null
+    $entry
+}
+
 function Protect-ReadinessText {
     param([AllowNull()][string]$Text)
 
@@ -162,4 +214,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-OpenCliRedditAccessProbe
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe

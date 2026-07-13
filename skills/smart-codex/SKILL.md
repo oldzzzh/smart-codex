@@ -23,6 +23,12 @@ For “继续”, “接着做”, or “现在进度如何”: locate `.smart-c
 
 Confirm an active approved Execution Contract before implementation. Route design/planning/testing/debugging/verification to the relevant Superpowers skill and route domain work to an installed domain skill. Pause for objective change, material scope expansion, user-value choice, or missing core evidence.
 
+## Tool Readiness Gate
+
+When a task depends on external, volatile, browser-connected, or package-backed tooling, identify the active task dependency and run its reviewed readiness probe before sampling or making evidence-based claims. A doctor result or `--help` is diagnostic only; `READY` requires a bounded real-task canary and linked evidence.
+
+Attempt one safe local repair only when the active Execution Contract authorizes local tool maintenance, then retest. For login, QR/cookie/CAPTCHA, browser bridge or extension, payment, API key, administrator/system change, or platform-policy decision, return `ACTION_REQUIRED` with the shortest exact user action and re-test step. Never write uncollected evidence as a user finding. Record unrelated unavailable tools as `NOT_NEEDED` or tool debt, not as current project blockers.
+
 ## Review and delivery
 
 At the configured gate, run the Review Board from requirements, product/experience, technical, quality/testing, and user-proxy lenses over a shared fact pack. A P0/P1 blocker prevents approval until resolved, explicitly accepted by the user as a trade-off, or deferred with impact.
