@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "project_id": "__PROJECT_ID__",
+  "project_name": "__PROJECT_NAME__",
+  "project_type": "__PROJECT_TYPE__",
+  "policy_version": "1.0.0",
+  "created_at_utc": "__CREATED_AT_UTC__"
+}
