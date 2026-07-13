@@ -173,6 +173,26 @@ function Invoke-ToolReadinessProbe {
     $entry
 }
 
+function Register-VerifiedToolReadiness {
+    param(
+        [Parameter(Mandatory)][string]$ProjectRoot,
+        [Parameter(Mandatory)][string]$ToolId,
+        [Parameter(Mandatory)][string]$TaskNeed,
+        [Parameter(Mandatory)][string]$EvidenceSummary
+    )
+
+    $adapter = Get-ToolAdapter -ToolId $ToolId
+    $now = [DateTime]::UtcNow
+    $entry = [pscustomobject]@{
+        tool_id = $ToolId; task_need = $TaskNeed; status = 'READY'; checked_at_utc = $now.ToString('o')
+        expires_at_utc = $now.AddHours([int]$adapter.freshness_hours).ToString('o')
+        evidence_path = ''; blocker = ''; user_action = ''; repair_attempted = $false
+    }
+    $entry.evidence_path = Write-ToolReadinessEvidence -ProjectRoot $ProjectRoot -Entry $entry -CanaryOutput $EvidenceSummary
+    Set-ToolReadinessEntry -ProjectRoot $ProjectRoot -Entry $entry | Out-Null
+    $entry
+}
+
 function Protect-ReadinessText {
     param([AllowNull()][string]$Text)
 
@@ -267,4 +287,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Test-MediaCrawlerCommentOption, Get-MediaCrawlerCanaryStatus, Test-MediaCrawlerCdpPort, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Test-MediaCrawlerCommentOption, Get-MediaCrawlerCanaryStatus, Test-MediaCrawlerCdpPort, Invoke-MediaCrawlerWrapperRepair, Invoke-OpenCliRedditAccessProbe, Invoke-ToolReadinessProbe, Register-VerifiedToolReadiness

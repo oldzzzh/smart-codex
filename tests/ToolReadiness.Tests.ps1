@@ -51,6 +51,10 @@ try {
         $listener.Stop()
     }
 
+    $verified = Register-VerifiedToolReadiness -ProjectRoot $root -ToolId 'opencli-reddit' -TaskNeed 'Bounded Reddit evidence' -EvidenceSummary 'Real canary returned public results.'
+    Assert-Equal 'READY' $verified.status 'Verified real canary must update readiness to READY.'
+    Assert-True (Test-Path -LiteralPath $verified.evidence_path) 'Verified readiness must create durable evidence.'
+
     $unknownRejected = $false
     try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }
     Assert-True $unknownRejected 'Unknown tools must be rejected by the reviewed registry.'
