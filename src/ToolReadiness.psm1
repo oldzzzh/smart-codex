@@ -2,6 +2,72 @@ Set-StrictMode -Version Latest
 
 $script:ValidReadinessStatuses = @('READY', 'REPAIRING', 'ACTION_REQUIRED', 'BLOCKED', 'NOT_NEEDED')
 
+function Get-SmartCodexRoot {
+    Split-Path -Parent $PSScriptRoot
+}
+
+function Get-ToolAdapter {
+    param([Parameter(Mandatory)][string]$ToolId)
+
+    $registryPath = Join-Path (Get-SmartCodexRoot) 'registry\tools'
+    $adapterPath = Join-Path $registryPath "$ToolId.json"
+    if (-not (Test-Path -LiteralPath $adapterPath)) {
+        throw "Unknown reviewed tool adapter: $ToolId"
+    }
+
+    Get-Content -LiteralPath $adapterPath -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+
+function Invoke-ReadinessRepair {
+    param(
+        [Parameter(Mandatory)][scriptblock]$RepairAction,
+        [ValidateRange(1, 1)][int]$MaximumAttempts = 1
+    )
+
+    $succeeded = & $RepairAction 1
+    [pscustomobject]@{ Attempts = 1; Succeeded = [bool]$succeeded }
+}
+
+function Invoke-MediaCrawlerCompatibilityProbe {
+    param([Parameter(Mandatory)][string]$ToolRoot)
+
+    if (-not (Test-Path -LiteralPath $ToolRoot)) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'MediaCrawler root was not found.'; UserAction = 'Set SMART_CODEX_MEDIACRAWLER_ROOT to the installed MediaCrawler directory.'; Output = '' }
+    }
+
+    Push-Location $ToolRoot
+    try {
+        $output = & uv run main.py --help 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) {
+            return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'MediaCrawler runtime could not launch.'; UserAction = 'Repair the existing MediaCrawler uv environment, then rerun readiness.'; Output = $output }
+        }
+        if ($output -notmatch '--max_comments_count_singlenotes') {
+            return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'Installed MediaCrawler does not expose the expected comments argument.'; UserAction = 'Review the live MediaCrawler CLI before changing the owned wrapper.'; Output = $output }
+        }
+        return [pscustomobject]@{ Status = 'REPAIRING'; Blocker = ''; UserAction = ''; Output = $output }
+    }
+    finally { Pop-Location }
+}
+
+function Invoke-OpenCliRedditAccessProbe {
+    param([Parameter(Mandatory)][string]$CanaryQuery)
+
+    $npmBin = Join-Path $env:APPDATA 'npm'
+    $cmdPath = Join-Path $npmBin 'opencli.cmd'
+    if (-not (Test-Path -LiteralPath $cmdPath)) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'OpenCLI Windows launcher was not found.'; UserAction = 'Install or repair OpenCLI, then rerun readiness.'; Output = '' }
+    }
+
+    $output = & $cmdPath reddit search $CanaryQuery -f yaml 2>&1 | Out-String
+    if ($output -match 'BROWSER_CONNECT') {
+        return [pscustomobject]@{ Status = 'ACTION_REQUIRED'; Blocker = 'Browser Bridge is not connected.'; UserAction = 'Open Chrome or Chromium, enable/connect the OpenCLI Browser Bridge extension, then rerun the readiness probe.'; Output = $output }
+    }
+    if ($LASTEXITCODE -ne 0) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Blocker = 'OpenCLI Reddit canary failed.'; UserAction = 'Inspect the redacted readiness record and repair the listed local dependency or access condition.'; Output = $output }
+    }
+    return [pscustomobject]@{ Status = 'READY'; Blocker = ''; UserAction = ''; Output = $output }
+}
+
 function Protect-ReadinessText {
     param([AllowNull()][string]$Text)
 
@@ -96,4 +162,4 @@ function Set-ToolReadinessEntry {
     Get-ToolReadinessState -ProjectRoot $ProjectRoot
 }
 
-Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState
+Export-ModuleMember -Function Protect-ReadinessText, Initialize-ToolReadiness, Get-ToolReadinessState, Set-ToolReadinessEntry, Test-ToolReadinessState, Get-ToolAdapter, Invoke-ReadinessRepair, Invoke-MediaCrawlerCompatibilityProbe, Invoke-OpenCliRedditAccessProbe

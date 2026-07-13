@@ -21,6 +21,16 @@ try {
         entries = @([pscustomobject]@{ tool_id = 'x'; status = 'READY' })
     }
     Assert-True (-not (Test-ToolReadinessState -State $invalid).Ok) 'READY without evidence and expiry must be invalid.'
+
+    Assert-Equal 'mediacrawler-xiaohongshu' (Get-ToolAdapter -ToolId 'mediacrawler-xiaohongshu').tool_id 'MediaCrawler adapter must be registered.'
+    Assert-Equal 'opencli-reddit' (Get-ToolAdapter -ToolId 'opencli-reddit').tool_id 'OpenCLI adapter must be registered.'
+    $repair = Invoke-ReadinessRepair -RepairAction { param($attempt) $false } -MaximumAttempts 1
+    Assert-Equal 1 $repair.Attempts 'Safe repair must run at most once.'
+    Assert-True (-not $repair.Succeeded) 'Failed repair must not be marked ready.'
+
+    $unknownRejected = $false
+    try { Get-ToolAdapter -ToolId 'not-in-registry' | Out-Null } catch { $unknownRejected = $true }
+    Assert-True $unknownRejected 'Unknown tools must be rejected by the reviewed registry.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
