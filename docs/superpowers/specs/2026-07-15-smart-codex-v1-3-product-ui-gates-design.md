@@ -54,7 +54,7 @@ The existing gates do not consistently force product framing or a visual source 
 成功证据 / Success evidence:
 明确不做 / Non-goals:
 最脆弱前提 / Fragile assumption:
-结论 / Verdict: Keep | Pivot | Stop | Build
+结论 / Verdict: Keep | Pivot | Stop | Build | VALIDATE_FIRST
 ```
 
 `Build` 表示值得进入实现方向，不等于自动授权 L2/L3 写入。既有 Idea Gate 的 `STOP`、`VALIDATE_FIRST`、`PROCEED` 事实标签继续适用；本透镜提供产品取舍，不取代授权。
