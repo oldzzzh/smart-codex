@@ -59,6 +59,18 @@ The existing gates do not consistently force product framing or a visual source 
 
 `Build` 表示值得进入实现方向，不等于自动授权 L2/L3 写入。既有 Idea Gate 的 `STOP`、`VALIDATE_FIRST`、`PROCEED` 事实标签继续适用；本透镜提供产品取舍，不取代授权。
 
+### 成功证据真实性 / Success-evidence integrity
+
+每项“成功证据”必须带一个等级，不能把愿望、代理指标和已观测结果混写：
+
+| 标签 / Label | 含义 / Meaning | 可接受例子 / Acceptable example |
+|---|---|---|
+| `VERIFIED` | 当前任务已直接观测或可复现 | 真实用户完成任务的记录、已验证的转化/留存数据、可复现的任务完成证据 |
+| `PROXY` | 可观察但只间接代表目标结果 | 完成关键流程、减少步骤、可用性测试通过、明确的代表性反馈样本 |
+| `ASSUMPTION` | 尚未验证的前提或预期 | “用户会更愿意使用”“转化应当提高” |
+
+`ASSUMPTION` 可以用于设计假设，但不能单独作为 Keep、Build 或交付成功的证据。缺乏 `VERIFIED` 或明确 `PROXY` 时，结论必须是 `VALIDATE_FIRST` 或带验证步骤的 `Pivot`，不得把预期表述为已取得的产品结果。
+
 ### 用户反馈分类 / Feedback triage
 
 当有三条或以上反馈时，先用一张紧凑表分类为：`BUG`、`REAL_GAP`、`PREFERENCE`、`ALREADY_SUPPORTED`、`OUT_OF_SCOPE`。只有 `BUG` 和获接受的 `REAL_GAP` 进入实施范围；`PREFERENCE` 和 `OUT_OF_SCOPE` 必须说明与产品方向的关系，而不是静默实现。
@@ -128,6 +140,8 @@ The existing gates do not consistently force product framing or a visual source 
 - 一次性视觉方向选择可以写入 Execution Contract 的方向部分；
 - 交接文件只引用这些记录路径和下一工作单元，不复制截图、原始反馈或长设计说明。
 
+产品记录与 UI 证据各使用一个固定的紧凑模板。检查命令验证必要字段、证据等级和视觉依据存在；它不把模板通过误称为产品或视觉质量已验证。
+
 ## 路由文本的长度预算 / Router budget
 
 `SKILL.md` 只增加两个触发段与最小输出/验收约束，目标不超过约 90 行新增文本。详细原则放入政策和使用说明，不建立新的独立 skill，避免每次加载更多规则。
@@ -136,12 +150,13 @@ The existing gates do not consistently force product framing or a visual source 
 
 1. L0/L1 测试证明不会要求产品记录、视觉依据、三方向选择或 UI 证据。
 2. 产品判断触发时，输出包含六个字段与一个明确结论，且不会擅自将 `Build` 解释为写入授权。
-3. 三条以上反馈时，先完成分类，再决定可实施范围。
-4. L2 UI 没有现有视觉依据时，路由要求一次三方向选择；有有效依据时不得要求重复选择。
-5. UI 交付检查会拒绝仅凭单元测试、窗口存在或离屏图宣称视觉验收完成。
-6. 桌面 UI 证据要求检查工作区遮挡和默认低干扰状态。
-7. 现有 Smart Codex、Tool Readiness、Lean Core 和全局安装测试在 Windows PowerShell 5.1 上通过。
-8. 一个真实 L2 UI 项目和一个真实产品判断项目作为试点，记录用户中断次数、方向是否稳定、真实截图/交互证据与返工情况。
+3. 每项产品成功证据都标为 `VERIFIED`、`PROXY` 或 `ASSUMPTION`；只有前两者能支持完成或继续构建的主张。
+4. 三条以上反馈时，先完成分类，再决定可实施范围。
+5. L2 UI 没有现有视觉依据时，路由要求一次三方向选择；有有效依据时不得要求重复选择。
+6. UI 交付检查会拒绝仅凭单元测试、窗口存在或离屏图宣称视觉验收完成。
+7. 桌面 UI 证据要求检查工作区遮挡和默认低干扰状态。
+8. 现有 Smart Codex、Tool Readiness、Lean Core 和全局安装测试在 Windows PowerShell 5.1 上通过。
+9. 一个真实 L2 UI 项目和一个真实产品判断项目作为试点，记录用户中断次数、方向是否稳定、真实截图/交互证据与返工情况。
 
 ## 回滚 / Rollback
 
@@ -150,6 +165,7 @@ v1.3 仅修改 Smart Codex 自有路由、模板/文档和测试。若试点证�
 ## 设计自审 / Design self-review
 
 - 无占位符：触发、例外、记录位置、证据标准和回滚均已明确。
+- 成功证据不再可被空泛结果替代：`VERIFIED`、`PROXY` 与 `ASSUMPTION` 的边界和错误结论处理已明确。
 - 不与 Lean Core 冲突：L0/L1 明确不触发；L2 只有无视觉依据时才增加一次选择；L3 保持既有批准。
 - 不与 Product Design 重复：Smart Codex 只守门和验收，视觉探索/实现仍委派给适当能力。
 - 不复制 Waza：只使用通用产品/工程原则，未复制其脚本或规则文本。
