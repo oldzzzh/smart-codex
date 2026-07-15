@@ -24,6 +24,14 @@ Route work by the smallest applicable risk level: `L0` read-only inspection; `L1
 
 Only use a percentage when the surface explicitly exposes it. Prepare an L2/L3 handoff around 65–70% and recommend one at 80%; compression during L2/L3 requires a handoff. The sole durable handoff is `.smart-codex\handoff\current.md`, containing project/Git/risk, verified state or blocker, evidence path, authorization boundary, and one next work unit—never raw logs or secrets.
 
+## 产品与 UI 闸门 / Product and UI Gates
+
+对新产品、产品取舍、商业化或三条以上独立反馈，先记录用户与场景、问题、成功证据、非目标、最脆弱前提和明确结论。成功证据必须标为 `VERIFIED`、`PROXY` 或 `ASSUMPTION`；单独的 `ASSUMPTION` 不得支持“已成功”或 `Build`。
+
+对 L2/L3 的新 UI 或实质 UI 流程变化，先确定视觉依据：用户参考、现有系统、平台规范，或在均不存在时由用户一次选择三种视觉方向。交付前记录真实的任务、状态、内容韧性和交互证据；桌面常驻 UI 还必须验证默认状态不挡工作区。L0/L1 不触发这两个闸门，除非用户明确提出产品价值判断。
+
+For product-value decisions, classify success evidence as `VERIFIED`, `PROXY`, or `ASSUMPTION`; an assumption alone cannot prove success or authorize `Build`. For L2/L3 material UI work, establish a visual source or get one choice among three directions, then record real task, state, resilience, and interaction evidence. L0/L1 do not trigger either gate unless the user explicitly requests a value judgment.
+
 ## 事实标签 / Truth Labels
 
 所有结论只能使用 `VERIFIED`、`IMPLEMENTED_UNVERIFIED`、`INFERENCE`、`UNKNOWN`、`BLOCKED` 和 `STOPPED` 这些标签。

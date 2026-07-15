@@ -18,6 +18,7 @@ Smart Codex adds six small controls:
 4. **Evidence Gate / 证据闸门** — distinguish `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, and `UNKNOWN`.
 5. **Review Board / 项目评审会** — challenge a plan from requirements, product, technical, quality, and user-proxy perspectives.
 6. **Lean Core / 精简核心** — choose proportionate L0–L3 controls and preserve a compact, safe handoff when context pressure is real.
+7. **Product and UI gates / 产品与 UI 闸门** — distinguish evidence from assumptions, require a visual source for material UI work, and verify real use states without slowing routine L0/L1 work.
 
 ## What it is not / 它不是什么
 
@@ -92,6 +93,7 @@ In the corresponding project task, say “继续”. Smart Codex should inspect 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\SmartCodex.Core.Tests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\GlobalInstall.Tests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\LeanCore.Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ProductUiGates.Tests.ps1
 ```
 
 Both commands should finish with `PASS: all assertions succeeded.` The installer test uses a temporary sandbox and does not modify your real Codex home.

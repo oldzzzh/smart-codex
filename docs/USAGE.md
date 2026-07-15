@@ -23,6 +23,21 @@ Smart Codex now uses the smallest applicable control set: L0 for read-only work,
 
 当界面明确显示上下文使用率时，L2/L3 在约 65–70% 先准备交接、80% 建议交接；发生压缩时必须交接。交接保存在 `.smart-codex\handoff\current.md`，只保留可恢复的摘要和一个下一步，不保存秘密或原始大日志。
 
+## Product and UI gates / 产品与 UI 闸门
+
+For product decisions, use `.smart-codex\decisions\product-decision-record.md`. Label every success-evidence item `VERIFIED`, `PROXY`, or `ASSUMPTION`; an assumption is a validation target, not proof that the product succeeded.
+
+For L2/L3 UI work, use `.smart-codex\evidence\ui-evidence-record.md`, then run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\product-ui-check.ps1 `
+  -ProjectRoot 'C:\path\to\project' `
+  -RiskLevel L2 `
+  -IsUiWork
+```
+
+The command checks that selected records are complete. It does not replace real screenshots, interaction checks, user research, or design judgment. L0/L1 do not need either record.
+
 ## V1 试点 / V1 Pilots
 
 ### 试点 A：想法决策 / Pilot A: Idea Decision

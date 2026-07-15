@@ -30,6 +30,22 @@ Classify the smallest applicable risk level before changing state:
 
 Use focused test-first work where practical. For failures, establish the root cause before proposing a fix. Require evidence before completion; passing unit tests alone are not sufficient for interaction, UI, external-data, or release claims.
 
+## Product Decision Lens
+
+For a new product/feature, product pivot, commercialization decision, explicit “是否值得做/继续”, or three or more independently actionable feedback items, first state: user and scenario, problem, success evidence, non-goals, fragile assumption, and one verdict: `Keep`, `Pivot`, `Stop`, `Build`, or `VALIDATE_FIRST`.
+
+Classify each success-evidence claim as `VERIFIED`, `PROXY`, or `ASSUMPTION`. `ASSUMPTION` alone cannot support `Keep`, `Build`, or a completion claim; use `VALIDATE_FIRST` or a validation-backed `Pivot`. For three or more feedback items, classify each as `BUG`, `REAL_GAP`, `PREFERENCE`, `ALREADY_SUPPORTED`, or `OUT_OF_SCOPE` before accepting scope. `Build` is not write authorization.
+
+Apply this lens only when a product/value decision is actually open. L0/L1 do not trigger Product Decision Lens or require a product record unless the user explicitly asks for a value judgment.
+
+## UI Quality Gate
+
+For L2/L3 new UI, material UI workflow changes, desktop tools, or web product surfaces, establish one visual source before implementation: user reference first, then current design system, then platform convention. If none exists, generate three visual directions, obtain one user selection, then continue autonomously within that direction. Do not repeat the choice when a valid direction remains applicable.
+
+Preserve the primary task and existing information hierarchy. Every added visual element must serve task, state, hierarchy, or platform convention; do not redesign an unrelated screen for decoration. Before delivery, record the visual source plus real evidence for the normal task, applicable empty/loading/failure state, relevant long text/extreme data/narrow viewport, and key interaction feedback. Desktop persistent UI must also prove that its default state does not obstruct the work area or frequent controls.
+
+L0/L1 do not trigger UI Quality Gate. A unit test, window existence, or offscreen render alone cannot verify UI quality. Use `scripts\product-ui-check.ps1` for selected L2/L3 product or UI controls; it validates record completeness, not product value or visual taste.
+
 ## Context Health Gate
 
 Never invent a context percentage. If the current surface exposes visible usage, prepare a compact checkpoint around 65–70% for `L2`/`L3` and recommend a handoff at 80%. A compression signal during `L2`/`L3` requires a handoff. Large output also requires preparation.

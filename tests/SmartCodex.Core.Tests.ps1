@@ -20,6 +20,11 @@ Assert-True ($skill -match 'Review Board') 'Skill must invoke review at configur
 Assert-True ($skill -match 'Tool Readiness Gate') 'Skill must name the Tool Readiness Gate.'
 Assert-True ($skill -match 'canary') 'Skill must require a real task canary.'
 Assert-True ($skill -match 'ACTION_REQUIRED') 'Skill must distinguish user-controlled blockers.'
+Assert-True ($skill -match 'Product Decision Lens') 'Skill must define the Product Decision Lens.'
+Assert-True ($skill -match 'UI Quality Gate') 'Skill must define the UI Quality Gate.'
+Assert-True ($skill -match 'VERIFIED.*PROXY.*ASSUMPTION') 'Skill must distinguish product evidence labels.'
+Assert-True ($skill -match 'three visual directions') 'Skill must require one visual choice when no source exists.'
+Assert-True ($skill -match 'L0/L1.*do not trigger') 'Skill must protect L0/L1 from added gates.'
 
 $usage = Get-Content -LiteralPath "$PSScriptRoot\..\docs\TOOL_READINESS.md" -Raw
 Assert-True ($usage -match 'safe scoped self-repair') 'Usage guide must explain the repair boundary.'
