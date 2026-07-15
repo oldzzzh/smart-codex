@@ -61,6 +61,8 @@ function Initialize-SmartProject {
     Set-Content -LiteralPath (Join-Path $stateRoot 'state.json') -Value $state -Encoding UTF8
     Copy-Item -LiteralPath (Join-Path $templateRoot 'tool-readiness.json') -Destination (Join-Path $stateRoot 'tool-readiness.json')
     Copy-Item -LiteralPath (Join-Path $templateRoot 'handoff\current.md') -Destination (Join-Path $stateRoot 'handoff\current.md')
+    Copy-Item -LiteralPath (Join-Path $templateRoot 'decisions\product-decision-record.md') -Destination (Join-Path $stateRoot 'decisions\product-decision-record.md')
+    Copy-Item -LiteralPath (Join-Path $templateRoot 'evidence\ui-evidence-record.md') -Destination (Join-Path $stateRoot 'evidence\ui-evidence-record.md')
 
     return [pscustomobject]@{
         Created = $true

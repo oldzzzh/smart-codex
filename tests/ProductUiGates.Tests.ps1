@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 
 $modulePath = Join-Path $PSScriptRoot '..\src\ProductUiGates.psm1'
 Import-Module $modulePath -Force
+$coreModulePath = Join-Path $PSScriptRoot '..\src\SmartCodex.Core.psm1'
+Import-Module $coreModulePath -Force
 
 Assert-Equal 'VERIFIED' (Get-ProductEvidenceLabel -HasDirectEvidence $true) 'Direct evidence must be VERIFIED.'
 Assert-Equal 'PROXY' (Get-ProductEvidenceLabel -HasObservableProxy $true) 'Observable indirect evidence must be PROXY.'
@@ -12,6 +14,10 @@ $root = Join-Path $env:TEMP ("smart-codex-product-ui-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 
 try {
+    Initialize-SmartProject -ProjectRoot $root -ProjectName 'Product UI Test' -ProjectType 'tool' | Out-Null
+    Assert-True (Test-Path (Join-Path $root '.smart-codex\decisions\product-decision-record.md')) 'New projects must include the product decision template.'
+    Assert-True (Test-Path (Join-Path $root '.smart-codex\evidence\ui-evidence-record.md')) 'New projects must include the UI evidence template.'
+
     $decisionPath = Join-Path $root 'product-decision.md'
     @'
 # Product Decision
@@ -82,6 +88,13 @@ Disabled submit state is visible and explained.
 
     (Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8).Replace('Existing project design system.', '') | Set-Content -LiteralPath $uiPath -Encoding UTF8
     Assert-True (-not (Test-UiEvidenceRecord -Path $uiPath).Ok) 'A UI record without visual source must fail.'
+
+    $productUiCheck = Join-Path $PSScriptRoot '..\scripts\product-ui-check.ps1'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $productUiCheck -ProjectRoot $root -RiskLevel L1
+    Assert-Equal 0 $LASTEXITCODE 'L1 must succeed without product or UI controls.'
+
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $productUiCheck -ProjectRoot $root -RiskLevel L2 -IsUiWork
+    Assert-Equal 1 $LASTEXITCODE 'L2 UI work must fail with a template-only UI record.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
