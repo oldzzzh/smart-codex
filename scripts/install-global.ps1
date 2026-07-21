@@ -1,6 +1,7 @@
 param([string]$CodexHome = "$env:USERPROFILE\.codex")
 
 $source = Join-Path $PSScriptRoot '..\skills\smart-codex'
+$repoRoot = Join-Path $PSScriptRoot '..'
 $target = Join-Path $CodexHome 'skills\smart-codex'
 $agents = Join-Path $CodexHome 'AGENTS.md'
 $begin = '<!-- SMART-CODEX:BEGIN -->'
@@ -16,16 +17,26 @@ if ((Test-Path -LiteralPath $target) -and -not (Test-Path -LiteralPath (Join-Pat
 
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force
-Set-Content -LiteralPath (Join-Path $target '.smart-codex-owner') -Value 'smart-codex-v1' -Encoding UTF8
+Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts\smart-codex.ps1') -Destination (Join-Path $target 'smart-codex.ps1') -Force
+$runtime = Join-Path $target 'runtime'
+New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $repoRoot 'src') -Destination (Join-Path $runtime 'src') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot 'templates') -Destination (Join-Path $runtime 'templates') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts') -Destination (Join-Path $runtime 'scripts') -Recurse -Force
+Set-Content -LiteralPath (Join-Path $target '.smart-codex-owner') -Value 'smart-codex-v1.4' -Encoding UTF8
 
 if (-not (Test-Path -LiteralPath $agents)) {
     Set-Content -LiteralPath $agents -Value '' -Encoding UTF8
 }
 
 $text = Get-Content -LiteralPath $agents -Raw -Encoding UTF8
-$block = "$begin`r`nUse the global smart-codex skill for project ideas, approved project recovery, and evidence-driven delivery.`r`n$end"
-if ($text -notmatch [regex]::Escape($begin)) {
-    Set-Content -LiteralPath $agents -Value ($text.TrimEnd() + "`r`n`r`n" + $block + "`r`n") -Encoding UTF8
+$block = "$begin`r`nUse the global smart-codex skill for project ideas, approved project recovery, proportionate product/UI controls, tool readiness, and evidence-driven delivery.`r`n$end"
+if ($text -match [regex]::Escape($begin)) {
+    $text = [regex]::Replace($text, '(?s)<!-- SMART-CODEX:BEGIN -->.*?<!-- SMART-CODEX:END -->', $block)
 }
+else {
+    $text = $text.TrimEnd() + "`r`n`r`n" + $block
+}
+Set-Content -LiteralPath $agents -Value $text.TrimEnd() -Encoding UTF8
 
 Write-Output "Installed Smart Codex at $target"

@@ -63,6 +63,7 @@ function Initialize-SmartProject {
     Copy-Item -LiteralPath (Join-Path $templateRoot 'handoff\current.md') -Destination (Join-Path $stateRoot 'handoff\current.md')
     Copy-Item -LiteralPath (Join-Path $templateRoot 'decisions\product-decision-record.md') -Destination (Join-Path $stateRoot 'decisions\product-decision-record.md')
     Copy-Item -LiteralPath (Join-Path $templateRoot 'evidence\ui-evidence-record.md') -Destination (Join-Path $stateRoot 'evidence\ui-evidence-record.md')
+    Copy-Item -LiteralPath (Join-Path $templateRoot 'evidence\pilot-review.md') -Destination (Join-Path $stateRoot 'evidence\pilot-review.md')
 
     return [pscustomobject]@{
         Created = $true
