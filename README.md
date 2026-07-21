@@ -83,6 +83,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\init-project.ps1
 
 This creates a small `.smart-codex\` directory inside the project. It contains JSON state for deterministic checks and Markdown records for human review. Never store secrets in it.
 
+The global installation also provides a portable command, so an adopted project does not depend on the original source-repository path:
+
+```powershell
+& "$env:USERPROFILE\.codex\skills\smart-codex\smart-codex.ps1" status -ProjectRoot 'C:\path\to\project'
+```
+
 ### Resume / 恢复项目
 
 In the corresponding project task, say “继续”. Smart Codex should inspect project state, Git state, and the latest evidence, then confirm the project identity before resuming authorized work.

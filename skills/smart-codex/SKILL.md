@@ -7,7 +7,10 @@ description: Use for project ideas, feasibility judgments, project recovery, app
 
 ## Core policy
 
-Do not implement an idea merely because it can be implemented. Claims use `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, and `STOPPED`. Never describe an unknown or unverified behavior as completed.
+Do not implement an idea merely because it can be implemented. Use two distinct axes; never describe an unknown or unverified behavior as completed.
+
+- **Delivery state**: `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, or `STOPPED` describes the current implementation/result.
+- **Evidence strength**: `VERIFIED`, `PROXY`, or `ASSUMPTION` describes a product-success claim only. `ASSUMPTION` is not delivery evidence.
 
 ## Idea Gate
 
@@ -46,6 +49,10 @@ Preserve the primary task and existing information hierarchy. Every added visual
 
 L0/L1 do not trigger UI Quality Gate. A unit test, window existence, or offscreen render alone cannot verify UI quality. Use `scripts\product-ui-check.ps1` for selected L2/L3 product or UI controls; it validates record completeness, not product value or visual taste.
 
+## Reference fidelity
+
+For `REFERENCE_DRIVEN` work, write a short `REFERENCE_FIDELITY_CONTRACT` before implementation. Mark the mechanism that materially creates the reference result as `NON_SUBSTITUTABLE_CORE`. A fallback may reduce polish, resolution, or asset fidelity, but must not replace that core mechanism. If its required engine has not passed a real-task canary, report `REQUIRED_CORE_ENGINE_NOT_READY`; do not present another mechanism as a reference-faithful preview.
+
 ## Context Health Gate
 
 Never invent a context percentage. If the current surface exposes visible usage, prepare a compact checkpoint around 65–70% for `L2`/`L3` and recommend a handoff at 80%. A compression signal during `L2`/`L3` requires a handoff. Large output also requires preparation.
@@ -64,6 +71,6 @@ Attempt one safe local repair only when the active Execution Contract authorizes
 
 ## Review and delivery
 
-At the configured gate, run the Review Board from requirements, product/experience, technical, quality/testing, and user-proxy lenses over a shared fact pack. A P0/P1 blocker prevents approval until resolved, explicitly accepted by the user as a trade-off, or deferred with impact.
+L3 requires a Review Board from requirements, product/experience, technical, quality/testing, and user-proxy lenses over a shared fact pack. For L2, perform a focused silent review and surface only a material user-value, safety, or evidence conflict; do not simulate a meeting for routine work. A P0/P1 blocker prevents approval until resolved, explicitly accepted by the user as a trade-off, or deferred with impact.
 
 Require linked evidence before delivery. UI and desktop work require real interactive or screenshot evidence when visual/interaction quality is a requirement.

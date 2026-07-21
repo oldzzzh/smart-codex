@@ -10,6 +10,7 @@ try {
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\..\scripts\install-global.ps1" -CodexHome $sandbox
     Assert-True (Test-Path "$sandbox\skills\smart-codex\SKILL.md") 'Installer must copy the owned skill.'
+    Assert-True ((Get-Content -LiteralPath $agents -Raw) -match 'proportionate product/UI controls') 'Installer must refresh the Smart Codex-owned AGENTS marker.'
     $globalCommand = "$sandbox\skills\smart-codex\smart-codex.ps1"
     Assert-True (Test-Path $globalCommand) 'Installer must provide a portable global command.'
     Assert-True (Test-Path "$sandbox\skills\smart-codex\runtime\src\SmartCodex.Core.psm1") 'Global command must include its runtime modules.'

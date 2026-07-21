@@ -25,6 +25,10 @@ Assert-True ($skill -match 'UI Quality Gate') 'Skill must define the UI Quality 
 Assert-True ($skill -match 'VERIFIED.*PROXY.*ASSUMPTION') 'Skill must distinguish product evidence labels.'
 Assert-True ($skill -match 'three visual directions') 'Skill must require one visual choice when no source exists.'
 Assert-True ($skill -match 'L0/L1.*do not trigger') 'Skill must protect L0/L1 from added gates.'
+Assert-True ($skill -match 'Delivery state') 'Skill must distinguish delivery state from evidence strength.'
+Assert-True ($skill -match 'Evidence strength') 'Skill must name the product evidence-strength axis.'
+Assert-True ($skill -match 'REFERENCE_FIDELITY_CONTRACT') 'Skill must preserve reference-driven core fidelity.'
+Assert-True ($skill -match 'L3.*Review Board') 'Skill must limit mandatory Review Board use to L3.'
 
 $usage = Get-Content -LiteralPath "$PSScriptRoot\..\docs\TOOL_READINESS.md" -Raw
 Assert-True ($usage -match 'safe scoped self-repair') 'Usage guide must explain the repair boundary.'

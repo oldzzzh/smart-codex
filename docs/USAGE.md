@@ -17,6 +17,17 @@
 
 Use `scripts\init-project.ps1` only after a read-only project audit and confirmation. Use `scripts\check.ps1` before claiming the project state is valid.
 
+## Portable global command / 可携带全局命令
+
+After global installation, use the installed command instead of depending on the source-repository path:
+
+```powershell
+& "$env:USERPROFILE\.codex\skills\smart-codex\smart-codex.ps1" status -ProjectRoot 'C:\path\to\project'
+& "$env:USERPROFILE\.codex\skills\smart-codex\smart-codex.ps1" check -ProjectRoot 'C:\path\to\project'
+```
+
+The command bundles Smart Codex runtime modules and templates. It supports `init`, `status`, `check`, `lean-check`, and `product-ui-check`.
+
 ## Lean Core v1.2 / 精简核心 v1.2
 
 Smart Codex now uses the smallest applicable control set: L0 for read-only work, L1 for concrete local reversible work, L2 for UI or external-tool/data work, and L3 for releases or account/consequential actions. Use `scripts\lean-check.ps1` to validate the current level without forcing heavyweight workflow for L0/L1.
@@ -37,6 +48,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\product-ui-check
 ```
 
 The command checks that selected records are complete. It does not replace real screenshots, interaction checks, user research, or design judgment. L0/L1 do not need either record.
+
+## Five-pilot review / 五次试点复盘
+
+For the next five material work units, complete `.smart-codex\evidence\pilot-review.md` with the controls triggered, user interruptions, prevented rework/false-completion risk, evidence path, recovery result, and a keep/simplify/remove decision. Do not add another Smart Codex gate before reviewing those five records.
 
 ## V1 试点 / V1 Pilots
 

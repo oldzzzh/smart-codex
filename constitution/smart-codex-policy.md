@@ -34,12 +34,12 @@ For product-value decisions, classify success evidence as `VERIFIED`, `PROXY`, o
 
 ## 事实标签 / Truth Labels
 
-所有结论只能使用 `VERIFIED`、`IMPLEMENTED_UNVERIFIED`、`INFERENCE`、`UNKNOWN`、`BLOCKED` 和 `STOPPED` 这些标签。
+使用两条不混用的轴：交付状态使用 `VERIFIED`、`IMPLEMENTED_UNVERIFIED`、`INFERENCE`、`UNKNOWN`、`BLOCKED` 和 `STOPPED`；产品成功证据强度使用 `VERIFIED`、`PROXY` 和 `ASSUMPTION`。`ASSUMPTION` 是待验证前提，不能作为交付完成或产品成功的证据。
 
-Use only `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, and `STOPPED` for claims.
+Use two distinct axes: delivery state uses `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, and `STOPPED`; product-success evidence strength uses `VERIFIED`, `PROXY`, and `ASSUMPTION`. An `ASSUMPTION` is a validation target, never proof of delivery or success.
 
 ## 项目评审会 / Review Board
 
-在配置的关口，基于同一份事实包，从需求、产品/体验、技术、质量/测试和用户代理视角审查。任何 P0/P1 阻塞项都会阻止批准，直到问题被解决、由用户明确接受为取舍，或连同影响一起延期。
+L3 必须基于同一份事实包，从需求、产品/体验、技术、质量/测试和用户代理视角审查。L2 只在发现实质用户价值、安全或证据冲突时输出精简审查；常规工作不模拟会议。任何 P0/P1 阻塞项都会阻止批准，直到问题被解决、由用户明确接受为取舍，或连同影响一起延期。
 
-At the configured gate, review the shared fact pack from requirements, product/experience, technical, quality/testing, and user-proxy lenses. A P0/P1 blocker prevents approval until resolved, accepted as a trade-off by the user, or deferred with impact.
+L3 requires review of the shared fact pack from requirements, product/experience, technical, quality/testing, and user-proxy lenses. L2 reports a compact review only for a material user-value, safety, or evidence conflict; routine work does not simulate a meeting. A P0/P1 blocker prevents approval until resolved, accepted as a trade-off by the user, or deferred with impact.
