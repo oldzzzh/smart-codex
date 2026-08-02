@@ -15,8 +15,8 @@ New-Item -ItemType Directory -Path $root | Out-Null
 
 try {
     Initialize-SmartProject -ProjectRoot $root -ProjectName 'Product UI Test' -ProjectType 'tool' | Out-Null
-    Assert-True (Test-Path (Join-Path $root '.smart-codex\decisions\product-decision-record.md')) 'New projects must include the product decision template.'
-    Assert-True (Test-Path (Join-Path $root '.smart-codex\evidence\ui-evidence-record.md')) 'New projects must include the UI evidence template.'
+    Assert-True (-not (Test-Path (Join-Path $root '.smart-codex\decisions\product-decision-record.md'))) 'New projects must not create an unused product decision template.'
+    Assert-True (-not (Test-Path (Join-Path $root '.smart-codex\evidence\ui-evidence-record.md'))) 'New projects must not create an unused UI evidence template.'
 
     $decisionPath = Join-Path $root 'product-decision.md'
     @'
@@ -95,6 +95,7 @@ Disabled submit state is visible and explained.
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $productUiCheck -ProjectRoot $root -RiskLevel L2 -IsUiWork
     Assert-Equal 1 $LASTEXITCODE 'L2 UI work must fail with a template-only UI record.'
+    Assert-True (Test-Path (Join-Path $root '.smart-codex\evidence\ui-evidence-record.md')) 'Selecting the UI control must create its record lazily.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue

@@ -5,6 +5,8 @@ $modulePath = Join-Path $PSScriptRoot '..\src\LeanCore.psm1'
 Import-Module $modulePath -Force
 $coreModulePath = Join-Path $PSScriptRoot '..\src\SmartCodex.Core.psm1'
 Import-Module $coreModulePath -Force
+$readinessModulePath = Join-Path $PSScriptRoot '..\src\ToolReadiness.psm1'
+Import-Module $readinessModulePath -Force
 
 Assert-Equal 'L0' (Get-LeanRiskLevel -IsReadOnly $true) 'Read-only work must be L0.'
 Assert-Equal 'L1' (Get-LeanRiskLevel) 'Default implementation must be L1.'
@@ -30,11 +32,30 @@ try {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L1 -ContextHealth NORMAL
     Assert-Equal 0 $LASTEXITCODE 'L1 must not require a design document.'
 
-    Remove-Item -LiteralPath (Join-Path $root '.smart-codex\handoff\current.md') -Force
     $statePath = Join-Path $root '.smart-codex\state.json'
     $state = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
     $state.active_contract = 'contracts/execution-contract.md'
     $state | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $statePath -Encoding UTF8
+
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L2 -ContextHealth NORMAL
+    Assert-Equal 1 $LASTEXITCODE 'A new L2 project must declare project-start dependencies.'
+
+    $dependencies = @(
+        [pscustomobject]@{
+            dependency_id = 'local-renderer'
+            purpose = 'Render the approved deliverable'
+            requirement = 'REQUIRED_NOW'
+            required_by_stage = 'START'
+            resolution = 'Project-local pinned renderer'
+            fallback = ''
+        }
+    )
+    Set-ProjectStartDependencyPlan -ProjectRoot $root -Scope 'Lean test deliverable' -CurrentStage 'START' -Dependencies $dependencies | Out-Null
+    Register-VerifiedToolReadiness -ProjectRoot $root -ToolId 'local-renderer' -TaskNeed 'Render the approved deliverable' -EvidenceSummary 'Bounded render canary completed.' | Out-Null
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L2 -ContextHealth NORMAL
+    Assert-Equal 0 $LASTEXITCODE 'L2 must pass once current required dependencies have real-task evidence.'
+
+    Remove-Item -LiteralPath (Join-Path $root '.smart-codex\handoff\current.md') -Force
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $leanCheck -ProjectRoot $root -RiskLevel L3 -ContextHealth HANDOFF_REQUIRED
     Assert-Equal 1 $LASTEXITCODE 'L3 must fail without required handoff.'
 }
@@ -42,4 +63,5 @@ finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+$global:LASTEXITCODE = 0
 Complete-TestRun

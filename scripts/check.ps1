@@ -4,6 +4,7 @@ Import-Module "$PSScriptRoot\..\src\SmartCodex.Core.psm1" -Force
 Import-Module "$PSScriptRoot\..\src\ToolReadiness.psm1" -Force
 $result = Test-SmartProject -ProjectRoot $ProjectRoot
 $result.Errors | ForEach-Object { Write-Error $_ }
+$result.Warnings | ForEach-Object { Write-Warning $_ }
 
 if (-not $result.Ok) {
     exit 1

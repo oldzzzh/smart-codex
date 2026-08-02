@@ -1,76 +1,48 @@
 ---
 name: smart-codex
-description: Use for project ideas, feasibility judgments, project recovery, approved autonomous execution, delivery evidence, or cross-project decision recall. Route work through Idea Gate, Lean Core risk controls, Project State, Evidence Gate, Tool Readiness Gate, and Review Board.
+description: Use only for explicit idea/value judgments, resuming an adopted project, verifying the canonical current version, preparing required external tools for L2/L3 work, or proving a consequential delivery. Do not trigger for routine local edits or ordinary creative feedback.
 ---
 
-# Smart Codex Router
+# Smart Codex
 
-## Core policy
+Act as a thin control layer. Let Codex and domain Skills perform the work; add only state, readiness, authority, and evidence that the model cannot reliably preserve by itself.
 
-Do not implement an idea merely because it can be implemented. Use two distinct axes; never describe an unknown or unverified behavior as completed.
+## Truth
 
-- **Delivery state**: `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, or `STOPPED` describes the current implementation/result.
-- **Evidence strength**: `VERIFIED`, `PROXY`, or `ASSUMPTION` describes a product-success claim only. `ASSUMPTION` is not delivery evidence.
+Never describe unknown or unverified behavior as completed.
 
-## Idea Gate
+- Delivery: `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, `UNKNOWN`, `BLOCKED`, `STOPPED`.
+- Product evidence: `VERIFIED`, `PROXY`, `ASSUMPTION`. An assumption is not proof.
 
-For “我有个想法”, “是否值得做”, “评估一下”, or equivalent: inspect relevant local context, research external facts when they materially affect the decision, compare stop/buy/adapt/build, and return `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
+## Resume and current authority
 
-Record evidence, assumptions, alternatives, and re-review conditions. Do not implement after `STOP` unless the user supplies material new information or changes the objective.
+For “继续”, “接着做”, or status recovery, locate `.smart-codex`, run `status` and `check`, then inspect live Git state. Local files and current authority outrank chat memory and historical documents. Resume without asking when identity, authority, authorization, and evidence agree; ask only on a material conflict.
 
-## smart-resume
+Keep one canonical entrypoint and only the configs, styles, contracts, or other artifacts that materially control current work. Before material work in a project with competing versions, bind them with `bind-authority`. A missing or hash-drifted authority is `BLOCKED`; never fall back to an older route.
 
-For “继续”, “接着做”, or “现在进度如何”: locate `.smart-codex`, run `scripts\status.ps1` and `scripts\check.ps1`, compare their output with live repository state, then ask for concise project-identity confirmation. Do not rely on memory when project state, files, or Git disagree.
+Update canonical artifacts in place unless the user explicitly requests comparison or an accepted/published output must remain immutable. Use Git for recovery. Finish a replacement only after verification, reference switching, authority rebinding, and retirement of superseded active routes in the same work unit. Preserve source material and final evidence without allowing them into automatic routing.
 
-## Lean Core routing
+Store a lesson once: deterministic failures in validators, durable project preferences in project config, reusable domain procedures in the domain Skill, and task-specific feedback in the task. Promote feedback globally only when explicitly generalized, repeated across independent projects, or required for safety.
 
-Classify the smallest applicable risk level before changing state:
+## Tool readiness
 
-- `L0`: read-only inspection or explanation. Inspect and report facts; do not require a contract or worktree.
-- `L1`: local, reversible implementation with a concrete request. Execute in small verifiable units; a valid project state is sufficient.
-- `L2`: UI/product work or external tool/data dependence. Require compact direction, task-appropriate Tool Readiness, evidence, and a review checkpoint.
-- `L3`: public release, account action, payment, publishing, trading, or similarly consequential work. Require active approval/contract, explicit boundary, delivery evidence, and Review Board scrutiny.
+Before the first material L2/L3 work unit, inventory only deliverable-implied dependencies. Mark each `REQUIRED_NOW`, `REQUIRED_LATER` with its activating stage, `OPTIONAL`, or `NOT_NEEDED`. Only current-stage requirements block.
 
-Use focused test-first work where practical. For failures, establish the root cause before proposing a fix. Require evidence before completion; passing unit tests alone are not sufficient for interaction, UI, external-data, or release claims.
+Prove every current requirement through the intended production path with a bounded real-task canary and evidence. Doctor/version output is diagnostic. Prefer project-local or pinned tools. Perform one safe local repair only when authorized; require the user for login, secrets, payment, administrator/system changes, or platform-policy decisions. Report the shortest exact action and retest step.
 
-## Product Decision Lens
+## Optional decision and UI controls
 
-For a new product/feature, product pivot, commercialization decision, explicit “是否值得做/继续”, or three or more independently actionable feedback items, first state: user and scenario, problem, success evidence, non-goals, fragile assumption, and one verdict: `Keep`, `Pivot`, `Stop`, `Build`, or `VALIDATE_FIRST`.
+Use Idea Gate only when the user explicitly asks whether an idea, product, feature, pivot, or commercialization path is worth doing. Research material external facts and return `STOP`, `VALIDATE_FIRST`, or `PROCEED`; do not implement after `STOP` without changed evidence or objective.
 
-Classify each success-evidence claim as `VERIFIED`, `PROXY`, or `ASSUMPTION`. `ASSUMPTION` alone cannot support `Keep`, `Build`, or a completion claim; use `VALIDATE_FIRST` or a validation-backed `Pivot`. For three or more feedback items, classify each as `BUG`, `REAL_GAP`, `PREFERENCE`, `ALREADY_SUPPORTED`, or `OUT_OF_SCOPE` before accepting scope. `Build` is not write authorization.
+Use Product Decision or UI Quality controls only when that value/design decision is actually open. Ordinary bug fixes, batches of feedback, local edits, and creative revisions do not trigger them. For material UI work, use the user reference, existing design system, or platform convention, then verify real interaction and relevant states. Create their record templates only when selected.
 
-Apply this lens only when a product/value decision is actually open. L0/L1 do not trigger Product Decision Lens or require a product record unless the user explicitly asks for a value judgment.
+## Risk and delivery
 
-## UI Quality Gate
+- `L0`: read-only work. No project state or contract required.
+- `L1`: concrete reversible local change. Execute and verify without extra ceremony.
+- `L2`: material UI or required external tool/data. Use compact direction, relevant readiness, and real evidence.
+- `L3`: publishing, account, payment, trading, or similarly consequential action. Require explicit authority, boundary, evidence, and a focused multi-lens review.
 
-For L2/L3 new UI, material UI workflow changes, desktop tools, or web product surfaces, establish one visual source before implementation: user reference first, then current design system, then platform convention. If none exists, generate three visual directions, obtain one user selection, then continue autonomously within that direction. Do not repeat the choice when a valid direction remains applicable.
+After approval, execute autonomously inside the boundary. Pause only for objective change, material scope expansion, user-value choice, missing core evidence, or user-controlled authority. Keep handoffs compact and only when interruption or real context pressure makes one useful.
 
-Preserve the primary task and existing information hierarchy. Every added visual element must serve task, state, hierarchy, or platform convention; do not redesign an unrelated screen for decoration. Before delivery, record the visual source plus real evidence for the normal task, applicable empty/loading/failure state, relevant long text/extreme data/narrow viewport, and key interaction feedback. Desktop persistent UI must also prove that its default state does not obstruct the work area or frequent controls.
-
-L0/L1 do not trigger UI Quality Gate. A unit test, window existence, or offscreen render alone cannot verify UI quality. Use `scripts\product-ui-check.ps1` for selected L2/L3 product or UI controls; it validates record completeness, not product value or visual taste.
-
-## Reference fidelity
-
-For `REFERENCE_DRIVEN` work, write a short `REFERENCE_FIDELITY_CONTRACT` before implementation. Mark the mechanism that materially creates the reference result as `NON_SUBSTITUTABLE_CORE`. A fallback may reduce polish, resolution, or asset fidelity, but must not replace that core mechanism. If its required engine has not passed a real-task canary, report `REQUIRED_CORE_ENGINE_NOT_READY`; do not present another mechanism as a reference-faithful preview.
-
-## Context Health Gate
-
-Never invent a context percentage. If the current surface exposes visible usage, prepare a compact checkpoint around 65–70% for `L2`/`L3` and recommend a handoff at 80%. A compression signal during `L2`/`L3` requires a handoff. Large output also requires preparation.
-
-Write only the current compact handoff to `.smart-codex\handoff\current.md`: project/Git/risk, verified state or blocker, evidence path, authorization boundary, and exactly one next work unit. Do not store raw logs, cookies, tokens, or secrets. Summarize large tool/browser outputs and preserve local paths instead.
-
-## Approved execution
-
-After the required direction and approval for the risk level are present, execute autonomously within the active boundary. Pause only for objective change, material scope expansion, user-value choice, missing core evidence, or an action requiring the user’s account/authority.
-
-## Tool Readiness Gate
-
-When a task depends on external, volatile, browser-connected, or package-backed tooling, identify the active task dependency and run its reviewed readiness probe before sampling or making evidence-based claims. A doctor result or `--help` is diagnostic only; `READY` requires a bounded real-task canary and linked evidence.
-
-Attempt one safe local repair only when the active Execution Contract authorizes local tool maintenance, then retest. For login, QR/cookie/CAPTCHA, browser bridge or extension, payment, API key, administrator/system change, or platform-policy decision, return `ACTION_REQUIRED` with the shortest exact user action and re-test step. Never write uncollected evidence as a user finding. Record unrelated unavailable tools as `NOT_NEEDED` or tool debt, not as current project blockers.
-
-## Review and delivery
-
-L3 requires a Review Board from requirements, product/experience, technical, quality/testing, and user-proxy lenses over a shared fact pack. For L2, perform a focused silent review and surface only a material user-value, safety, or evidence conflict; do not simulate a meeting for routine work. A P0/P1 blocker prevents approval until resolved, explicitly accepted by the user as a trade-off, or deferred with impact.
-
-Require linked evidence before delivery. UI and desktop work require real interactive or screenshot evidence when visual/interaction quality is a requirement.
+For reference-driven work, identify the mechanism that creates the reference result. A fallback may reduce polish but must not replace that mechanism; if its engine lacks a real-task canary, report `REQUIRED_CORE_ENGINE_NOT_READY`.

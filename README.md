@@ -1,8 +1,8 @@
 # Smart Codex
 
-Smart Codex is a local, Windows-first control layer for using Codex across long-running personal projects. It does not replace Codex, Superpowers, browser tools, or domain skills. It decides when to use them, records the decision, and requires evidence before calling a result complete.
+Smart Codex is a local, Windows-first control layer for using Codex across long-running personal projects. Its Lean Core provides the default workflow controls without requiring a separate general-purpose methodology plugin. It routes browser and domain skills when needed, records decisions, and requires evidence before calling a result complete.
 
-Smart Codex 是一个面向 Windows 本地项目的 Codex 控制层。它不替代 Codex、Superpowers、浏览器工具或领域 skill；它负责决定何时调用这些能力、记录决策，并要求以证据而非“看起来完成”作为交付标准。
+Smart Codex 是一个面向 Windows 本地项目的 Codex 控制层。Lean Core 自身承担默认流程控制，不再依赖额外的通用方法论插件；它按需路由浏览器和领域 skill、记录决策，并要求以证据而非“看起来完成”作为交付标准。
 
 > Status / 状态：v1 is an early local workflow. It has automated state and installer tests, but still needs real project pilots before broader claims of usefulness.
 
@@ -10,15 +10,14 @@ Smart Codex 是一个面向 Windows 本地项目的 Codex 控制层。它不替�
 
 AI-assisted projects can fail even when code and unit tests exist: the idea may not be worth building, the scope can drift, a project can lose its true state after interruption, or a UI can pass tests while failing its real daily-use purpose.
 
-Smart Codex adds six small controls:
+Smart Codex keeps four durable controls:
 
-1. **Idea Gate / 想法闸门** — research first, then conclude `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
-2. **Execution Contract / 执行授权** — after requirements and design approval, Codex works autonomously inside explicit boundaries and pauses only on defined events.
-3. **Project State / 项目状态** — restore a project from local facts, Git state, and evidence instead of relying on chat memory.
-4. **Evidence Gate / 证据闸门** — distinguish `VERIFIED`, `IMPLEMENTED_UNVERIFIED`, `INFERENCE`, and `UNKNOWN`.
-5. **Review Board / 项目评审会** — challenge a plan from requirements, product, technical, quality, and user-proxy perspectives.
-6. **Lean Core / 精简核心** — choose proportionate L0–L3 controls and preserve a compact, safe handoff when context pressure is real.
-7. **Product and UI gates / 产品与 UI 闸门** — distinguish evidence from assumptions, require a visual source for material UI work, and verify real use states without slowing routine L0/L1 work.
+1. **Current authority / 当前权威** — bind and verify the canonical entrypoint and controlling artifacts instead of trusting chat memory.
+2. **Staged tool readiness / 分阶段工具就绪** — prove only current-stage dependencies through the real path.
+3. **Evidence truth / 证据诚实** — distinguish implemented, verified, assumed, and blocked work.
+4. **Consequential boundaries / 高风险边界** — require explicit authority for publishing, accounts, payment, trading, and similar actions.
+
+Idea, product, and UI controls are optional and load only when that decision is genuinely open. Routine local edits and creative feedback stay with Codex and the relevant domain Skill.
 
 ## What it is not / 它不是什么
 
@@ -89,9 +88,22 @@ The global installation also provides a portable command, so an adopted project 
 & "$env:USERPROFILE\.codex\skills\smart-codex\smart-codex.ps1" status -ProjectRoot 'C:\path\to\project'
 ```
 
+Bind the current entrypoint and only the artifacts that materially control the work:
+
+```powershell
+& "$env:USERPROFILE\.codex\skills\smart-codex\smart-codex.ps1" bind-authority `
+  -ProjectRoot 'C:\path\to\project' `
+  -Entrypoint 'src\main.ps1' `
+  -Artifact 'config\production.json'
+```
+
+Re-run the same command after an intentional, verified change. `check` fails when a bound file is missing or its SHA-256 has drifted.
+
 ### Resume / 恢复项目
 
-In the corresponding project task, say “继续”. Smart Codex should inspect project state, Git state, and the latest evidence, then confirm the project identity before resuming authorized work.
+In the corresponding project task, say “继续”. Smart Codex inspects project state, current authority, Git state, and the latest evidence. It resumes directly when they agree and asks for project identity only when local facts conflict or remain ambiguous.
+
+Ordinary revisions update the canonical artifact in place. Git keeps recoverable history; the active project tree should not accumulate competing `v2`, `final-new`, or copied Skill/config variants unless the user explicitly requests a comparison. A replacement is complete only after verification, reference switching, current-authority update, and retirement of the superseded active artifact in the same work unit.
 
 ## Verify the local installation / 验证本地安装
 
@@ -100,16 +112,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\SmartCodex.Core.Te
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\GlobalInstall.Tests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\LeanCore.Tests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ProductUiGates.Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ToolReadiness.Tests.ps1
 ```
 
-Both commands should finish with `PASS: all assertions succeeded.` The installer test uses a temporary sandbox and does not modify your real Codex home.
+All commands should finish with a `PASS` result. The installer test uses a temporary sandbox and does not modify your real Codex home.
 
 ## Documentation / 文档
 
 - [Usage guide / 使用说明](docs/USAGE.md)
 - [Policy / 政策](constitution/smart-codex-policy.md)
-- [V1 design / v1 设计](docs/superpowers/specs/2026-07-13-smart-codex-v1-design.md)
-- [Implementation plan / 实施计划](docs/superpowers/plans/2026-07-13-smart-codex-v1-implementation.md)
 - [Codex Usage HUD regression case / HUD 回归案例](cases/codex-usage-hud.md)
 
 ## Contributing and feedback / 贡献与反馈

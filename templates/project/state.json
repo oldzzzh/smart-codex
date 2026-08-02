@@ -6,6 +6,13 @@
   "last_verified_at_utc": null,
   "last_verification_summary": null,
   "verified_baseline": [],
+  "current_authority": {
+    "entrypoint": null,
+    "entrypoint_sha256": null,
+    "artifacts": [],
+    "bound_at_utc": null,
+    "git_head": null
+  },
   "blockers": [],
   "next_work_unit": null,
   "updated_at_utc": "__CREATED_AT_UTC__"
