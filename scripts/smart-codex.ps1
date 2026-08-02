@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory, Position = 0)][ValidateSet('init', 'status', 'check', 'lean-check', 'product-ui-check')][string]$Command,
+    [Parameter(Mandatory, Position = 0)][ValidateSet('init', 'status', 'check', 'bind-authority', 'lean-check', 'product-ui-check')][string]$Command,
     [Parameter(Mandatory)][string]$ProjectRoot,
     [string]$ProjectName,
     [string]$ProjectType,
@@ -9,6 +9,8 @@ param(
     [switch]$IsUiWork,
     [string]$ProductDecisionPath,
     [string]$UiEvidencePath,
+    [string]$Entrypoint,
+    [string[]]$Artifact = @(),
     [string]$RuntimeRoot
 )
 
@@ -28,6 +30,10 @@ switch ($Command) {
     }
     'status' { & (Join-Path $scriptRoot 'status.ps1') -ProjectRoot $ProjectRoot }
     'check' { & (Join-Path $scriptRoot 'check.ps1') -ProjectRoot $ProjectRoot }
+    'bind-authority' {
+        if ([string]::IsNullOrWhiteSpace($Entrypoint)) { throw 'bind-authority requires -Entrypoint.' }
+        & (Join-Path $scriptRoot 'bind-authority.ps1') -ProjectRoot $ProjectRoot -Entrypoint $Entrypoint -Artifact $Artifact
+    }
     'lean-check' {
         if ([string]::IsNullOrWhiteSpace($RiskLevel) -or [string]::IsNullOrWhiteSpace($ContextHealth)) {
             throw 'lean-check requires -RiskLevel and -ContextHealth.'

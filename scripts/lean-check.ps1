@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module "$PSScriptRoot\..\src\SmartCodex.Core.psm1" -Force
 Import-Module "$PSScriptRoot\..\src\LeanCore.psm1" -Force
+Import-Module "$PSScriptRoot\..\src\ToolReadiness.psm1" -Force
 
 $result = Test-SmartProject -ProjectRoot $ProjectRoot
 $errors = New-Object System.Collections.Generic.List[string]
@@ -21,6 +22,18 @@ if ($result.Ok) {
 
 if ($RiskLevel -in @('L2', 'L3') -and ($null -eq $state -or [string]::IsNullOrWhiteSpace([string]$state.active_contract))) {
     $errors.Add("$RiskLevel requires an active execution contract.")
+}
+
+if ($RiskLevel -in @('L2', 'L3')) {
+    $readinessPath = Join-Path $ProjectRoot '.smart-codex\tool-readiness.json'
+    if (-not (Test-Path -LiteralPath $readinessPath)) {
+        $errors.Add("$RiskLevel requires .smart-codex\\tool-readiness.json.")
+    }
+    else {
+        $readiness = Test-ProjectStartReadiness -State (Get-ToolReadinessState -ProjectRoot $ProjectRoot) -RiskLevel $RiskLevel
+        foreach ($readinessError in $readiness.Errors) { $errors.Add($readinessError) }
+        foreach ($readinessWarning in $readiness.Warnings) { Write-Warning $readinessWarning }
+    }
 }
 
 if ($RiskLevel -eq 'L3' -and $ContextHealth -eq 'HANDOFF_REQUIRED') {

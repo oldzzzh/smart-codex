@@ -19,6 +19,9 @@ New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts\smart-codex.ps1') -Destination (Join-Path $target 'smart-codex.ps1') -Force
 $runtime = Join-Path $target 'runtime'
+if (Test-Path -LiteralPath $runtime) {
+    Remove-Item -LiteralPath $runtime -Recurse -Force
+}
 New-Item -ItemType Directory -Path $runtime -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot 'src') -Destination (Join-Path $runtime 'src') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repoRoot 'templates') -Destination (Join-Path $runtime 'templates') -Recurse -Force
@@ -30,7 +33,7 @@ if (-not (Test-Path -LiteralPath $agents)) {
 }
 
 $text = Get-Content -LiteralPath $agents -Raw -Encoding UTF8
-$block = "$begin`r`nUse the global smart-codex skill for project ideas, approved project recovery, proportionate product/UI controls, tool readiness, and evidence-driven delivery.`r`n$end"
+$block = "$begin`r`nUse the global smart-codex skill only for explicit idea/value judgments, current-authority recovery, staged tool readiness, and consequential delivery evidence. Do not invoke it for routine local edits or ordinary creative feedback.`r`n$end"
 if ($text -match [regex]::Escape($begin)) {
     $text = [regex]::Replace($text, '(?s)<!-- SMART-CODEX:BEGIN -->.*?<!-- SMART-CODEX:END -->', $block)
 }

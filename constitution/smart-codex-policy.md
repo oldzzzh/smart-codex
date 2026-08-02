@@ -2,15 +2,15 @@
 
 ## 核心规则 / Core Rule
 
-不要仅仅因为一个想法能被实现，就直接开始实现。必须经过 Idea Gate，并得出 `STOP`、`VALIDATE_FIRST` 或 `PROCEED` 结论。
+用户明确询问想法、产品或功能是否值得做时，不要仅因其可以实现就开始实现；给出 `STOP`、`VALIDATE_FIRST` 或 `PROCEED`。
 
-Do not implement an idea merely because it can be implemented. Run an Idea Gate and conclude `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
+When the user explicitly asks whether an idea, product, or feature is worth doing, do not implement merely because it is possible; conclude `STOP`, `VALIDATE_FIRST`, or `PROCEED`.
 
 ## 自主执行 / Autonomous Execution
 
-需求与设计获批后，只能在有效的 Execution Contract 内自主执行。仅在目标变化、实质范围扩大、需要用户价值取舍或缺少核心证据时暂停。
+需求与必要方向明确后，在授权范围内自主执行。只有 L3 高风险动作强制要求正式授权记录；普通本地修改不增加仪式。
 
-After requirements and design approval, execute within the active Execution Contract. Pause only for objective change, material scope expansion, user-value choice, or missing core evidence.
+After requirements and necessary direction are clear, execute autonomously within scope. Require a formal authority record only for L3 consequential actions; do not add ceremony to routine local work.
 
 ## 精简核心路由 / Lean Core Routing
 
@@ -18,19 +18,29 @@ After requirements and design approval, execute within the active Execution Cont
 
 Route work by the smallest applicable risk level: `L0` read-only inspection; `L1` concrete local reversible change; `L2` external tool/data or UI/product work; `L3` release, account action, trading, payment, or other consequential action. L0/L1 do not require a design document or worktree. L2 requires compact direction, tool readiness, and evidence. L3 also requires active approval, explicit boundary, and Review Board review.
 
-## 上下文健康闸门 / Context Health Gate
+## 当前权威与版本生命周期 / Current Authority and Version Lifecycle
 
-只有在界面明确展示使用率时才使用百分比；L2/L3 在约 65–70% 准备交接，80% 建议交接。发生压缩的 L2/L3 必须交接。交接只写入 `.smart-codex\handoff\current.md`，包含项目/Git/风险、已验证状态或阻塞、证据路径、授权边界和一个下一工作单元，不能包含原始日志或秘密。
+持续项目只保留一个现行权威：项目入口，以及真正控制当前工作的配置、风格、数据口径或其他关键产物。普通“修改、修正、优化”默认原地更新；只有用户明确要求并行比较，或已发布/已验收成品必须保持不可变时，才创建并行版本。历史恢复交给 Git，不用复制项目目录制造备份版本。
 
-Only use a percentage when the surface explicitly exposes it. Prepare an L2/L3 handoff around 65–70% and recommend one at 80%; compression during L2/L3 requires a handoff. The sole durable handoff is `.smart-codex\handoff\current.md`, containing project/Git/risk, verified state or blocker, evidence path, authorization boundary, and one next work unit—never raw logs or secrets.
+A continuing project keeps one current authority: its entrypoint and the config, style, data contract, or other artifact that materially controls current work. Ordinary revisions update the canonical artifact in place. Parallel versions require explicit comparison intent or an immutable published/accepted deliverable. Git owns recovery; copied project trees do not.
+
+替换只有在同一工作单元中完成验证、切换全部活动引用、更新当前权威并退役被替代的活动入口/配置/Skill 副本/临时版本后才算完成。缺失或冲突时必须 `BLOCKED`，不得静默回退旧版。用户原始素材和正式证据可以保留，但不得继续参与自动路由。每条经验只能有一个权威归属，单次反馈不得默认升级为全局规则。
+
+A replacement is complete only after verification, active-reference switching, current-authority update, and retirement of superseded active artifacts in the same work unit. Missing or conflicting authority is `BLOCKED`; silent stale fallback is forbidden. Preserve user sources and final evidence without allowing them to re-enter automatic routing. Keep each lesson in one authoritative home rather than copying it across policy, Skills, configs, and retrospectives.
+
+## 分阶段工具就绪 / Staged Tool Readiness
+
+L2/L3 在首个实质工作单元前，只盘点已批准交付物实际需要的依赖，并分为 `REQUIRED_NOW`、`REQUIRED_LATER`、`OPTIONAL`、`NOT_NEEDED`。只有当前阶段必需项会阻塞；它必须沿正式路径完成小型真实任务并留下证据。doctor、版本号和无关工具故障只用于诊断。优先项目内或锁定版本；系统级安装或配置改动仍需用户授权。
+
+Before the first material L2/L3 work unit, classify only deliverable-implied dependencies as `REQUIRED_NOW`, `REQUIRED_LATER`, `OPTIONAL`, or `NOT_NEEDED`. Only current-stage requirements block, and they require a bounded real task through the intended path with linked evidence. Doctor/version output and unrelated tool failures are diagnostic only. Prefer project-local or pinned resolution; system-wide changes still require user authority.
 
 ## 产品与 UI 闸门 / Product and UI Gates
 
-对新产品、产品取舍、商业化或三条以上独立反馈，先记录用户与场景、问题、成功证据、非目标、最脆弱前提和明确结论。成功证据必须标为 `VERIFIED`、`PROXY` 或 `ASSUMPTION`；单独的 `ASSUMPTION` 不得支持“已成功”或 `Build`。
+只有产品价值或设计方向确实待决时才启用产品/UI控制。普通 bug、多条反馈、本地修改和创作修正不触发。
 
 对 L2/L3 的新 UI 或实质 UI 流程变化，先确定视觉依据：用户参考、现有系统、平台规范，或在均不存在时由用户一次选择三种视觉方向。交付前记录真实的任务、状态、内容韧性和交互证据；桌面常驻 UI 还必须验证默认状态不挡工作区。L0/L1 不触发这两个闸门，除非用户明确提出产品价值判断。
 
-For product-value decisions, classify success evidence as `VERIFIED`, `PROXY`, or `ASSUMPTION`; an assumption alone cannot prove success or authorize `Build`. For L2/L3 material UI work, establish a visual source or get one choice among three directions, then record real task, state, resilience, and interaction evidence. L0/L1 do not trigger either gate unless the user explicitly requests a value judgment.
+Use product/UI controls only when value or design direction is genuinely open. Routine bugs, feedback batches, local edits, and creative revisions do not trigger them. Classify product evidence as `VERIFIED`, `PROXY`, or `ASSUMPTION`; for material UI work, establish a visual source and verify real interaction.
 
 ## 事实标签 / Truth Labels
 
